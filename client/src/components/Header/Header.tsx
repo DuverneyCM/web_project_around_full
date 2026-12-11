@@ -1,0 +1,14 @@
+import { memo } from 'react';
+import logo from '../../images/logo.svg';
+
+function Header() { return (
+  <header className="header page__section">
+    <img
+      alt="Logotipo Around The U.S."
+      className="logo header__logo"
+      src={logo}
+    />
+  </header>
+)}
+
+export default memo(Header)

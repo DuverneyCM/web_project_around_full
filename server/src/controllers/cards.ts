@@ -1,0 +1,91 @@
+import type { RequestHandler, Request, Response } from "express";
+import Card, {type CardDocument} from "../models/card.js";
+import mongoose from "mongoose";
+
+export const getCards: RequestHandler = async (req: Request, res: Response) => {
+  const userId = validateUserId(req.user?._id);
+  const cards = await Card.find({});
+  validateCardFound(cards)
+  const cardsWithIsLiked = cards.map((card) => validateIsLiked(card, userId));
+  res.json( cardsWithIsLiked );
+}
+
+export const createCard: RequestHandler = async (req: Request, res: Response) => {
+  const userId = validateUserId(req.user?._id);
+  const { name, link } = req.body;
+  if (!name || !link ) {
+    throw Object.assign(new Error(`Faltan campos obligatorios: {name, link}`), { statusCode: 400 });
+  }
+  const owner = new mongoose.Types.ObjectId(validateUserId(req.user?._id));
+  const likes:mongoose.Types.ObjectId[] = [];
+  const createdAt = new Date().toISOString();
+  const card = await Card.create({ name, link, owner, likes, createdAt });
+  const cardWithIsLiked = validateIsLiked(validateCardCreated(card), userId);
+  res.status(201).json( cardWithIsLiked );
+}
+
+export const deleteCard = async (req: Request, res: Response) => {
+  const userId = validateUserId(req.user?._id);
+  const id = validateCardId(req.params.id as string|undefined);
+  const card = await Card.findByIdAndDelete(id);
+  const cardWithIsLiked = validateIsLiked(validateCardUpdated(card), userId);
+  res.json( cardWithIsLiked );
+};
+
+export const likeCard = async (req: Request, res: Response) => {
+  const userId = validateUserId(req.user?._id);
+  const id = validateCardId(req.params.id as string|undefined);
+  const card = await Card.findByIdAndUpdate(
+    id,
+    { $addToSet: { likes: req.user?._id } },
+    { returnDocument: 'after' }
+  );
+  const cardWithIsLiked = validateIsLiked(validateCardUpdated(card), userId);
+  res.json( cardWithIsLiked );
+};
+
+export const unlikeCard = async (req: Request, res: Response) => {
+  const userId = validateUserId(req.user?._id);
+  const id = validateCardId(req.params.id as string|undefined);
+  const card = await Card.findByIdAndUpdate(
+    id,
+    { $pull: { likes: req.user?._id } },
+    { returnDocument: 'after' }
+  );
+  const cardWithIsLiked = validateIsLiked(validateCardUpdated(card), userId);
+  res.json( cardWithIsLiked );
+};
+
+// Functions
+function validateUserId(userId:string|undefined) {
+  if (!mongoose.Types.ObjectId.isValid(String(userId))) {
+    throw Object.assign(new Error(`Error de autenticación: userID invalido`), { statusCode: 400 });
+  }
+  return userId;
+}
+function validateCardId(cardId:string|undefined) {
+  if (!mongoose.Types.ObjectId.isValid(String(cardId))) {
+    throw Object.assign(new Error(`cardId con formato invalido`), { statusCode: 400 });
+  }
+  return cardId;
+}
+function validateCardFound(cards:CardDocument[]) {
+  if (!cards) throw Object.assign(new Error(`Error al obtener las tarjetas. Intentelo más tarde`), { statusCode: 500 });
+  return cards;
+}
+function validateCardCreated(card:CardDocument|null) {
+  if (!card) throw Object.assign(new Error(`No se pudo crear la tarjeta en este momento. Inténtelo más tarde`), { statusCode: 500 });
+  return card;
+}
+function validateCardUpdated(card:CardDocument|null) {
+  if (!card) throw Object.assign(new Error(`Actualización no completada: no se encontró la tarjeta en la base de datos`), { statusCode: 404 });
+  return card;
+}
+
+function validateIsLiked(card:CardDocument, userId?:string) {
+  const { __v, likes, ...cardData } = card.toObject();
+  return {
+    ...cardData,
+    isLiked: card.likes.some((id) => id.toString() === userId),
+  }
+}
