@@ -24,30 +24,31 @@ function App() {
   }, []);
   return (
     <AuthProvider getCurrentUser={getCurrentUser}>
-      <CurrentUserProvider onClosePopup={handleClosePopup}>
-        <CardsProvider>
-          <div className="page__content">
-            <Header />
-            <Routes>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/" element={
-                <Main
-                  handleOpenPopup={handleOpenPopup}
-                  handleClosePopup={handleClosePopup}
-                  popup={popup}
-                />}></Route>
-                <Route path="*" element={<UnknownRoute />} />
-            </Route>
-            <Route element={<PublicRoute />}>
-              <Route path="/signin" element={<Login loginUser={loginUser}/>}></Route>
-              <Route path="/signup" element={<Register registerUser={registerUser}/>}></Route>
-              <Route path="*" element={<UnknownRoute />} />
-            </Route>
-            </Routes>
-            <Footer />
-          </div>
-        </CardsProvider>
-      </CurrentUserProvider>
+      <div className="page__content">
+        <Header />
+        <Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={
+              <CurrentUserProvider onClosePopup={handleClosePopup}>
+                <CardsProvider>
+                  <Main
+                    handleOpenPopup={handleOpenPopup}
+                    handleClosePopup={handleClosePopup}
+                    popup={popup}
+                  />
+                </CardsProvider>
+              </CurrentUserProvider>
+            }/>
+            <Route path="*" element={<UnknownRoute />} />
+          </Route>
+          <Route element={<PublicRoute />}>
+            <Route path="/signin" element={<Login loginUser={loginUser} />} />
+            <Route path="/signup" element={<Register registerUser={registerUser} />} />
+            <Route path="*" element={<UnknownRoute />} />
+          </Route>
+        </Routes>
+        <Footer />
+      </div>
     </AuthProvider>
   )
 }
