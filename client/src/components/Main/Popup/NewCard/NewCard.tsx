@@ -1,9 +1,13 @@
 import { useState, useContext } from 'react';
-import CurrentUserContext from '../../../../contexts/CurrentUserContext';
+import CardsContext from '../../../../contexts/CardsContext';
 import useFormValidation from '../../../../hooks/useFormValidation';
 
-export default function NewCard() { 
-  const { handleAddPlaceSubmit } = useContext(CurrentUserContext);
+type NewCardProps = {
+  onSuccess: () => void;
+};
+
+export default function NewCard({ onSuccess }: NewCardProps) { 
+  const { handleAddPlaceSubmit } = useContext(CardsContext);
   const [name, setName] = useState('');
   const [link, setLink] = useState('');
   const { formRef, errors, isValid, isCheckingImage, handleInputChange, validateImageUrl } = useFormValidation();
@@ -15,7 +19,8 @@ export default function NewCard() {
     } catch {
       return;
     }
-    await handleAddPlaceSubmit({ name, link });
+    const wasAdded = await handleAddPlaceSubmit({ name, link });
+    if (wasAdded) onSuccess();
   };
 
   return (
