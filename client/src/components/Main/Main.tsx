@@ -8,18 +8,17 @@ import type { PopupConfig } from '../../interfaces/ModalData.ts';
 import type { CardData } from '../../interfaces/CardData.ts';
 import { useCallback, useContext } from 'react';
 import CurrentUserContext from '../../contexts/CurrentUserContext';
+import CardsContext from '../../contexts/CardsContext';
 
 type MainProps = {
-  cards: CardData[];
   handleOpenPopup: (popup: PopupConfig) => void;
   handleClosePopup: () => void;
   popup: PopupConfig | null;
-  handleCardLike: (card: CardData) => Promise<void>;
-  handleCardDelete: (card: CardData) => Promise<void>;
 };
 
-function Main({ cards, handleOpenPopup, handleClosePopup, popup, handleCardLike, handleCardDelete }: MainProps) {
+function Main({ handleOpenPopup, handleClosePopup, popup }: MainProps) {
   const { currentUser } = useContext(CurrentUserContext);
+  const { cards, handleCardLike, handleCardDelete } = useContext(CardsContext);
 
   const formEditProfileInfo: PopupConfig = { 
     id: 'update-userInfo',
@@ -34,16 +33,22 @@ function Main({ cards, handleOpenPopup, handleClosePopup, popup, handleCardLike,
   const formAddNewCard: PopupConfig = { 
     id: 'add-cards',
     title: 'Nuevo lugar',
-    children: <NewCard />
+    children: <NewCard onSuccess={handleClosePopup} />
   };
 
   const handleDeleteCardRequest = useCallback((card: CardData) => {
     handleOpenPopup({
       id: 'confirmation-popup',
       title: '¿Estás seguro?',
-      children: <RemoveCard onConfirm={() => handleCardDelete(card)} />,
+      children: (
+        <RemoveCard onConfirm={async () => {
+          if (await handleCardDelete(card)) {
+            handleClosePopup();
+          }
+        }} />
+      ),
     });
-  }, [handleCardDelete, handleOpenPopup]);
+  }, [handleCardDelete, handleOpenPopup, handleClosePopup]);
 
   return (
     <main className="content">

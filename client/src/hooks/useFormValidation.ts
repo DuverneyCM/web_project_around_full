@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
-type ValidationErrors = Record<string, string>;
+type FormValues = Record<string, string>;
+type FormErrors = Record<string, string>;
 
 function getValidationMessage(input: HTMLInputElement): string {
   const { validity } = input;
@@ -30,14 +31,14 @@ function getValidationMessage(input: HTMLInputElement): string {
 
 export default function useFormValidation() {
   const formElementRef = useRef<HTMLFormElement | null>(null);
-  const [errors, setErrors] = useState<ValidationErrors>({});
+  const [values, setValues] = useState<FormValues>({});
+  const [errors, setErrors] = useState<FormErrors>({});
   const [isValid, setIsValid] = useState(false);
   const [isCheckingImage, setIsCheckingImage] = useState(false);
+
   const formRef = useCallback((form: HTMLFormElement | null) => {
     formElementRef.current = form;
-    if (form) {
-      setIsValid(form.querySelectorAll(':invalid').length === 0);
-    }
+    if (form) setIsValid(form.querySelectorAll(':invalid').length === 0);
   }, []);
 
   function updateFormValidity(): void {
@@ -47,14 +48,11 @@ export default function useFormValidation() {
     }
   }
 
-  function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
-    const input = event.currentTarget;
-    input.setCustomValidity('');
-    setErrors((currentErrors) => ({
-      ...currentErrors,
-      [input.name]: input.validity.valid ? '' : getValidationMessage(input),
-    }));
-    updateFormValidity();
+  function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
+    const { name, value, form } = event.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: getValidationMessage(event.target) }));
+    setIsValid(form ? form.checkValidity() : false);
   }
 
   async function validateImageUrl(inputName: string, url: string): Promise<void> {
@@ -117,5 +115,5 @@ export default function useFormValidation() {
     }
   }
 
-  return { formRef, errors, isValid, isCheckingImage, handleInputChange, validateImageUrl };
+  return { formRef, values, errors, isValid, isCheckingImage, handleInputChange, validateImageUrl };
 }
