@@ -1,6 +1,7 @@
 import Header from './Header/Header'
 import Main from './Main/Main'
 import Footer from './Footer/Footer'
+import { Routes, Route } from "react-router-dom";
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import CurrentUserContext from '../contexts/CurrentUserContext';
@@ -94,14 +95,19 @@ function App() {
       <CurrentUserContext.Provider value={currentUserContextValue}>
         <div className="page__content">
           <Header />
-          <Main
-            cards={cards}
-            handleOpenPopup={handleOpenPopup}
-            handleClosePopup={handleClosePopup}
-            popup={popup}
-            handleCardLike={handleCardLike}
-            handleCardDelete={handleCardDelete}
-          />
+          <Routes>
+            <Route path="/" element={
+              <Main
+                cards={cards}
+                handleOpenPopup={handleOpenPopup}
+                handleClosePopup={handleClosePopup}
+                popup={popup}
+                handleCardLike={handleCardLike}
+                handleCardDelete={handleCardDelete}
+              />}></Route>
+            <Route path="/signin" element={<></>}></Route>
+            <Route path="/signup" element={<></>}></Route>
+          </Routes>
           <Footer />
         </div>
       </CurrentUserContext.Provider>
