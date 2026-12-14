@@ -1,9 +1,13 @@
-import { getCurrentUser } from "../utils/api";
 import { useState, useEffect } from "react";
 import type { CurrentUser } from "../types/types";
 import { AuthContext } from "./AuthContext";
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+type AuthProviderProps = { 
+  children: React.ReactNode;
+  getCurrentUser: (token: string) => Promise<CurrentUser>
+}
+
+export function AuthProvider({ children, getCurrentUser }: AuthProviderProps) {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(() => localStorage.getItem("auth-token") !== null);

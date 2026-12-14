@@ -5,6 +5,8 @@ import Login from './Sign/Login'
 import Register from './Sign/Register'
 import { Routes, Route } from "react-router-dom";
 import { ProtectedRoute, PublicRoute, UnknownRoute } from "./ProtectedRoute/ProtectedRoute";
+import { loginUser, registerUser, getCurrentUser } from "../utils/auth";
+import { AuthProvider } from '../contexts/AuthProvider.tsx';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import CurrentUserContext from '../contexts/CurrentUserContext';
@@ -94,7 +96,7 @@ function App() {
   }), [currentUser, handleUpdateUser, handleUpdateAvatar, handleAddPlaceSubmit]);
 
   return (
-    <>
+    <AuthProvider getCurrentUser={getCurrentUser}>
       <CurrentUserContext.Provider value={currentUserContextValue}>
         <div className="page__content">
           <Header />
@@ -112,15 +114,15 @@ function App() {
                 <Route path="*" element={<UnknownRoute />} />
             </Route>
             <Route element={<PublicRoute />}>
-              <Route path="/signin" element={<Login/>}></Route>
-              <Route path="/signup" element={<Register/>}></Route>
+              <Route path="/signin" element={<Login loginUser={loginUser}/>}></Route>
+              <Route path="/signup" element={<Register registerUser={registerUser}/>}></Route>
               <Route path="*" element={<UnknownRoute />} />
             </Route>
           </Routes>
           <Footer />
         </div>
       </CurrentUserContext.Provider>
-    </>
+    </AuthProvider>
   )
 }
 

@@ -2,9 +2,11 @@ import useFormValidation from "../../hooks/useFormValidation";
 import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { Link, useNavigate } from "react-router-dom";
-import { loginUser } from "../../utils/auth";
+import type { CurrentToken } from "../../types/types";
 
-export default function Login() {
+type LoginProps = {loginUser: (email: string, password: string,) => Promise<CurrentToken>}
+
+export default function Login({loginUser}: LoginProps) {
   const { values, errors, isValid, handleInputChange } = useFormValidation();
   const [submitError, setSubmitError] = useState("");
   const { login } = useAuth();
