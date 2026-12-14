@@ -4,6 +4,7 @@ import Footer from './Footer/Footer'
 import Login from './Sign/Login'
 import Register from './Sign/Register'
 import { Routes, Route } from "react-router-dom";
+import { ProtectedRoute, PublicRoute, UnknownRoute } from "./ProtectedRoute/ProtectedRoute";
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import CurrentUserContext from '../contexts/CurrentUserContext';
@@ -98,17 +99,23 @@ function App() {
         <div className="page__content">
           <Header />
           <Routes>
-            <Route path="/" element={
-              <Main
-                cards={cards}
-                handleOpenPopup={handleOpenPopup}
-                handleClosePopup={handleClosePopup}
-                popup={popup}
-                handleCardLike={handleCardLike}
-                handleCardDelete={handleCardDelete}
-              />}></Route>
-            <Route path="/signin" element={<Login/>}></Route>
-            <Route path="/signup" element={<Register/>}></Route>
+            <Route element={<ProtectedRoute />}>
+              <Route path="/" element={
+                <Main
+                  cards={cards}
+                  handleOpenPopup={handleOpenPopup}
+                  handleClosePopup={handleClosePopup}
+                  popup={popup}
+                  handleCardLike={handleCardLike}
+                  handleCardDelete={handleCardDelete}
+                />}></Route>
+                <Route path="*" element={<UnknownRoute />} />
+            </Route>
+            <Route element={<PublicRoute />}>
+              <Route path="/signin" element={<Login/>}></Route>
+              <Route path="/signup" element={<Register/>}></Route>
+              <Route path="*" element={<UnknownRoute />} />
+            </Route>
           </Routes>
           <Footer />
         </div>

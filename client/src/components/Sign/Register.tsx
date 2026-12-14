@@ -14,7 +14,7 @@ export default function Register() {
     try {
       const data = await registerUser (values.email, values.password);
       console.log(data);
-      navigate("/login");
+      navigate("/signin");
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Algo salió mal");
     }
