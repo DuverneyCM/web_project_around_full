@@ -1,6 +1,8 @@
 import Header from './Header/Header'
 import Main from './Main/Main'
 import Footer from './Footer/Footer'
+import Login from './Sign/Login'
+import Register from './Sign/Register'
 import { Routes, Route } from "react-router-dom";
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -105,8 +107,8 @@ function App() {
                 handleCardLike={handleCardLike}
                 handleCardDelete={handleCardDelete}
               />}></Route>
-            <Route path="/signin" element={<></>}></Route>
-            <Route path="/signup" element={<></>}></Route>
+            <Route path="/signin" element={<Login/>}></Route>
+            <Route path="/signup" element={<Register/>}></Route>
           </Routes>
           <Footer />
         </div>
