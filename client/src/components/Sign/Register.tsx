@@ -1,7 +1,7 @@
 import useFormValidation from "../../hooks/useFormValidation";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { registerUser } from "../../utils/api";
+import { registerUser } from "../../utils/auth";
 
 export default function Register() {
   const { values, errors, isValid, handleInputChange } = useFormValidation();
