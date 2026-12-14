@@ -188,3 +188,34 @@
     padding: 0;
   }
 }
+
+.popup__content_sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 36px;
+}
+
+.popup__sign-image {
+  display: block;
+  flex: 0 0 120px;
+  width: 120px;
+  height: 120px;
+  margin-bottom: 32px;
+}
+
+.popup__sign-title {
+  margin: 0;
+  color: #000;
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+}
+
+@media screen and (max-width: 544px) {
+  .popup__content_sign {
+    padding: 60px 22px;
+  }
+}
