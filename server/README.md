@@ -1,104 +1,91 @@
-# Around the U.S. — API Express
+# API — Around the U.S.
 
-API de backend del proyecto **Around the U.S.**, una aplicación para explorar lugares de Estados Unidos y administrar perfiles de usuario. Este servicio entrega información de usuarios y tarjetas, y permite actualizar el nombre, la descripción y el avatar de un usuario.
+API REST desarrollada con Express para servir perfiles y tarjetas de lugares de la aplicación Around the U.S. Persiste los datos en MongoDB y ofrece operaciones para consultar y actualizar usuarios, gestionar tarjetas y registrar likes.
 
-## Funcionalidades
+## Funcionalidad
 
-- Leer y guardar los datos en MongoDB.
-- Consultar la lista de usuarios o un usuario por su ID, o el actualmente logueado.
-- Crear un nuevo usuario desde un template de la API, o a partir de los datos enviados en el body de la solicitud.
-- Actualizar el nombre y la descripción de un usuario, o el avatar, ya se del usuario logueado o por id.
-- Consultar las tarjetas de lugares asociadas al usuario logueado.
-- Agregar/Eliminar tarjetas de la lista de tarjetas del usuario logueado.
-- Agregar/Remover un like de una tarjeta, asociando el like al id del usuario logueado.
-- Responder con un error `404` cuando no se encuentra el usuario o tarjeta solicitada, o una ruta no existe.
-- Responder con un error `500` cuando hay un error en el server no especifico.
+- Consultar usuarios, el usuario actual y usuarios por ID.
+- Crear usuarios con los datos enviados o con un usuario de plantilla.
+- Actualizar nombre, descripción y avatar.
+- Consultar y crear tarjetas; eliminar tarjetas por ID.
+- Añadir y quitar likes a las tarjetas.
+- Validar datos e IDs y responder con errores HTTP centralizados.
+
+El servidor usa CORS para aceptar solicitudes del cliente local (`http://localhost:3000`). Actualmente asigna un ID fijo a `req.user` como usuario de desarrollo; la API no valida aquí el token de la sesión de React. El registro e inicio de sesión del cliente usan el servicio de autenticación de TripleTen.
 
 ## Tecnologías y técnicas
 
-- **Node.js** como entorno de ejecución.
-- **MongoDB** como base de datos (noSQL) utilizada en este caso.
-- **Express 5** para crear el servidor HTTP, organizar rutas y procesar solicitudes JSON.
-- **TypeScript** para definir tipos y mantener el código del servidor.
-- **ES Modules** para importar y exportar módulos.
-- **`node:fs/promises`** para leer y escribir los archivos de datos de forma asíncrona.
-- **Rutas y controladores separados** para organizar las solicitudes de usuarios y tarjetas.
-- **Custom Middleware** como handler de errores en la gestion de la API request.
-- **ESLint y Prettier** para revisar y dar formato al código.
+- Node.js, Express 5 y TypeScript.
+- MongoDB y Mongoose para modelos y consultas.
+- API REST organizada en rutas, controladores y modelos.
+- Middleware para CORS, parsing JSON, usuario de desarrollo y manejo de errores.
+- ES Modules y modo de desarrollo con `tsx watch`.
+- ESLint para revisar el código.
 
-## Capturas de la aplicación
+## Capturas de la aplicación cliente
 
-Las siguientes imágenes muestran la interfaz web asociada al proyecto Around the U.S. (repositorio React). Se incluyen como referencia visual de los datos que sirve esta API; no son pantallas del servidor Express, y aún no está conectado el front con esta API.
+El servidor no tiene interfaz gráfica; estas imágenes muestran el cliente que consume la API:
 
-|                                     Escritorio                                      |                                   Móvil                                    |
-| :---------------------------------------------------------------------------------: | :------------------------------------------------------------------------: |
-| ![Vista de escritorio de Around the U.S.](./docs/images/Screenshot_screen_1024.png) | ![Vista móvil de Around the U.S.](./docs/images/Screenshot_screen_320.png) |
+| Escritorio | Móvil |
+|:--:|:--:|
+| ![Cliente en escritorio](../docs/images/Screenshot_screen_1024_logged.png) | ![Cliente en móvil](../docs/images/Screenshot_screen_320_logged_close.png) |
 
-## Video de demostración
+## Requisitos y ejecución
 
-<div align="center">
-  <iframe src="https://www.loom.com/share/28e717106204450981783ee48bbb2df1" title="Demostración de Around the U.S." width="800" height="450" frameborder="0" allowfullscreen></iframe>
-</div>
+- Node.js y npm.
+- MongoDB local disponible en `mongodb://127.0.0.1:27017/aroundb`.
 
-[Ver el video directamente en Loom](https://www.loom.com/share/28e717106204450981783ee48bbb2df1)
-
-## Requisitos
-
-- Node.js y npm instalados.
-
-## Instalación y ejecución
+Desde la raíz del repositorio, instala las dependencias con `npm run install:all`. Asegúrate de que MongoDB esté activo y ejecuta:
 
 ```bash
-# Instalar dependencias
-npm install
-
-# Iniciar en modo desarrollo (reinicio automático al cambiar archivos)
-npm run dev
+npm run dev:server
 ```
 
-El servidor escucha en `http://localhost:3000`.
+El servidor escucha en `http://localhost:3001`.
+
+Desde esta carpeta, los comandos equivalentes son:
 
 ```bash
-# Compilar TypeScript en dist/
-npm run build
-
-# Iniciar la versión compilada
-npm start
-
-# Revisar el código con ESLint
-npm run lint
+npm install
+npm run dev
 ```
 
 ## Rutas disponibles
 
-| Método   | Ruta                | Descripción                                                                |
-| :------- | :------------------ | :------------------------------------------------------------------------- |
-| `GET`    | `/users`            | Devuelve todos los usuarios.                                               |
-| `GET`    | `/users/me`         | Devuelve el usuario "logueado".                                            |
-| `GET`    | `/users/:id`        | Devuelve el usuario con ese ID.                                            |
-| `POST`   | `/users/`           | Crea un nuevo usuario, pasando en el body `name`, `about` y `avatar`.      |
-| `POST`   | `/users/new`        | Crea un nuevo usuario, inicializado con un template generado poa la API.   |
-| `PATCH`  | `/users/me`         | Actualiza la user info `name` y `about` del usuario logueado.              |
-| `PATCH`  | `/users/me/avatar`  | Actualiza el `avatar` url del usuario logueado.                            |
-| `PATCH`  | `/users/:id`        | Actualiza la user info `name` y `about` del usuario con ese userID         |
-| `DELETE` | `/cards`            | Devuelve todas las tarjetas del usuario logueado.                          |
-| `PATCH`  | `/users/:id/avatar` | Actualiza el `avatar` url del usuario con ese userID.                      |
-| `GET`    | `/cards`            | Devuelve todas las tarjetas del usuario logueado.                          |
-| `POST`   | `/cards`            | Crea/agrega una nueva tarjeta a la lista del usuario logueado.             |
-| `DELETE` | `/cards/:id`        | Elimina una nueva tarjeta de la lista del usuario logueado.                |
-| `PUT`    | `/cards/:id/likes`  | Añade un like asociado al usuario logueado, a la tarjeta con ese cardId    |
-| `DELETE` | `/cards/:id/likes`  | Remueve el like asociado al usuario logueado, de la tarjeta con ese cardId |
+### Usuarios
 
-Las solicitudes de actualización reciben JSON. Por ejemplo:
+| Método | Ruta | Descripción |
+|:--|:--|:--|
+| `GET` | `/users` | Lista todos los usuarios. |
+| `GET` | `/users/me` | Devuelve el usuario actual asignado por el middleware. |
+| `GET` | `/users/:id` | Busca un usuario por ID. |
+| `POST` | `/users` | Crea un usuario con `name`, `about` y `avatar`. |
+| `POST` | `/users/new` | Crea un usuario con datos de plantilla. |
+| `PATCH` | `/users/me` | Actualiza `name` y `about` del usuario actual. |
+| `PATCH` | `/users/me/avatar` | Actualiza el avatar del usuario actual. |
+| `PATCH` | `/users/:id` | Actualiza `name` y `about` por ID. |
+| `PATCH` | `/users/:id/avatar` | Actualiza el avatar por ID. |
+
+### Tarjetas
+
+| Método | Ruta | Descripción |
+|:--|:--|:--|
+| `GET` | `/cards` | Lista las tarjetas. |
+| `POST` | `/cards` | Crea una tarjeta con `name` y `link`. |
+| `DELETE` | `/cards/:id` | Elimina una tarjeta por ID. |
+| `PUT` | `/cards/:id/likes` | Añade el like del usuario actual. |
+| `DELETE` | `/cards/:id/likes` | Quita el like del usuario actual. |
+
+Las solicitudes de actualización reciben JSON. Ejemplo de perfil:
 
 ```json
 {
   "name": "Ada Lovelace",
-  "about": "Mathematician, writer"
+  "about": "Mathematician and writer"
 }
 ```
 
-Para actualizar el avatar, envía un objeto con la propiedad `avatar` y un url valido, que retorne como contenido una imagen:
+Ejemplo para actualizar el avatar:
 
 ```json
 {
@@ -106,34 +93,14 @@ Para actualizar el avatar, envía un objeto con la propiedad `avatar` y un url v
 }
 ```
 
-Prueba rápida después de iniciar el servidor:
-
-```bash
-curl http://localhost:3000/cards
-curl http://localhost:3000/users
-```
-
-## Estructura del proyecto
+## Estructura
 
 ```text
-.
-├── docs/images/          # Capturas de la interfaz asociada
-├── src/
-│   ├── controllers/      # Lógica de usuarios y tarjetas
-|   ├── middleware/       # middleware custom, como el errorHandler global
-|   ├── models/           # Definición de los DB Schemes de User y Card
-│   ├── routes/           # Rutas de Express
-|   ├── types/            # Definición temporal de req.user?._id
-│   └── app.ts            # Configuración e inicio del servidor
-├── package.json
-└── tsconfig.json
+src/
+├── controllers/  # Lógica de usuarios y tarjetas
+├── middleware/   # Tipos de request y manejo de errores
+├── models/       # Esquemas de Mongoose
+├── routes/       # Rutas HTTP
+├── types/        # Extensiones de tipos de Express
+└── app.ts        # Configuración del servidor y conexión MongoDB
 ```
-
-## Enlaces
-
-- [Repositorio de la interfaz React](https://github.com/DuverneyCM/web_project_around_react)
-- [Repositorio de la API Express](https://github.com/DuverneyCM/web_project_around_express)
-
-## 👤 Author
-
-- **[DuverneyCM, M.Eng](https://github.com/DuverneyCM)** - _Web Development, SoC-FPGA & Embedded Systems_
