@@ -49,9 +49,12 @@ export default function useFormValidation() {
   }
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
-    const { name, value, form } = event.target;
+    const input = event.currentTarget;
+    const { name, value, form } = input;
+
+    input.setCustomValidity('');
     setValues((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: getValidationMessage(event.target) }));
+    setErrors((prev) => ({ ...prev, [name]: getValidationMessage(input) }));
     setIsValid(form ? form.checkValidity() : false);
   }
 
