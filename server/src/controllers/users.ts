@@ -1,6 +1,7 @@
 import type { RequestHandler, Request, Response } from "express";
 import User, {type UserDocument} from "../models/user.js";
 import mongoose from "mongoose";
+import bcrypt from 'bcrypt';
 
 export const getUsers: RequestHandler = async (req: Request, res: Response) => {
   validateUserId(req.user?._id);
@@ -21,21 +22,50 @@ export const getUserByID: RequestHandler = async (req: Request, res: Response) =
 }
 
 export const createUserWithData: RequestHandler = async (req: Request, res: Response) => {
-  const {name, about, avatar} = req.body;
-  if (!name || !about || !avatar ) {
-    throw Object.assign(new Error(`Faltan campos obligatorios: {name, about, avatar}`), { statusCode: 400 });
+  const {name, about, avatar, email, password} = req.body;
+  if (!name || !about || !avatar || !email || !password ) {
+    throw Object.assign(new Error(`Faltan campos obligatorios: {name, about, avatar, email, password}`), { statusCode: 400 });
   }
-  const user = await User.create({name, about, avatar});
-  res.status(201).json( validateUserCreated(user) );
+  if (!(typeof name === 'string') || !(typeof about === 'string') || !(typeof avatar === 'string') ||
+      !(typeof email === 'string') || !(typeof password === 'string')) {
+    throw Object.assign(new Error(`Todos los campos deben ser texto`), { statusCode: 400 });
+  }
+  if (password.length < 8) {
+    throw Object.assign(new Error(`Password debe ser mayor a 8 caracteres`), { statusCode: 400 });
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+  try {
+    const user = await User.create({ name, about, avatar, email, passwordHash: hashedPassword });
+    res.status(201).json( validateUserCreated(user) );
+  } catch (err: unknown) {
+    if (err instanceof mongoose.mongo.MongoServerError && err.code === 11000) {
+      throw Object.assign(new Error(`Ese email ya está en uso`), { statusCode: 409 });
+    }
+  }
 }
 
 export const createUserTemplate: RequestHandler = async (req: Request, res: Response) => {
-  const user = await User.create({
-    name: "Nuevo Usuario",
-    about: "Descripción del nuevo usuario",
-    avatar: "https://example.com/avatar.jpg"
-  });
-  res.status(201).json( validateUserCreated(user) );
+  const {email, password} = req.body;
+  if ( !email || !password ) {
+    throw Object.assign(new Error(`Faltan campos obligatorios: {email, password}`), { statusCode: 400 });
+  }
+  if (!(typeof email === 'string') || !(typeof password === 'string')) {
+    throw Object.assign(new Error(`Todos los campos deben ser texto`), { statusCode: 400 });
+  }
+  if (password.length < 8) {
+    throw Object.assign(new Error(`Password debe ser mayor a 8 caracteres`), { statusCode: 400 });
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+  try {
+    const user = await User.create({ email, passwordHash: hashedPassword });
+    res.status(201).json( validateUserCreated(user) );
+  } catch (err: unknown) {
+    if (err instanceof mongoose.mongo.MongoServerError && err.code === 11000) {
+      throw Object.assign(new Error(`Ese email ya está en uso`), { statusCode: 409 });
+    }
+  }
 }
 
 export const updateUserInfoById: RequestHandler = async (req: Request, res: Response) => {
@@ -100,7 +130,13 @@ function validateUserFound(user:UserDocument|null) {
 }
 function validateUserCreated(user:UserDocument|null) {
   if (!user) throw Object.assign(new Error(`No se pudo crear el usuario en este momento. Inténtelo más tarde`), { statusCode: 500 });
-  return user;
+  return {
+    _id: user._id,
+    email: user.email,
+    name: user.name,
+    about: user.about,
+    avatar: user.avatar
+  };
 }
 function validateUserUpdated(user:UserDocument|null) {
   if (!user) throw Object.assign(new Error(`Actualización no completada: no se encontró el usuario en la base de datos`), { statusCode: 404 });
