@@ -2,6 +2,7 @@ import type { RequestHandler, Request, Response } from "express";
 import User, {type UserDocument} from "../models/user.js";
 import mongoose from "mongoose";
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 
 export const getUsers: RequestHandler = async (req: Request, res: Response) => {
   validateUserId(req.user?._id);
@@ -66,6 +67,27 @@ export const createUserTemplate: RequestHandler = async (req: Request, res: Resp
       throw Object.assign(new Error(`Ese email ya está en uso`), { statusCode: 409 });
     }
   }
+}
+
+export const login: RequestHandler = async (req: Request, res: Response) => {
+  const {email, password} = req.body;
+  if ( !email || !password ) {
+    throw Object.assign(new Error(`Faltan campos obligatorios: {email, password}`), { statusCode: 400 });
+  }
+
+  const user = await User.findOne({ email }).select('+passwordHash');;
+  if (!user) {
+    throw Object.assign(new Error(`Credenciales inválidas`), { statusCode: 401 });
+    return;
+  }
+  const isMatch = await bcrypt.compare(password, user.passwordHash);
+  if (!isMatch) {
+    throw Object.assign(new Error(`Credenciales inválidas`), { statusCode: 401 });
+    return;
+  }
+
+  const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET!, {expiresIn: '7d'});
+  res.status(201).json( validateUserLogged(user, token) );
 }
 
 export const updateUserInfoById: RequestHandler = async (req: Request, res: Response) => {
@@ -136,6 +158,19 @@ function validateUserCreated(user:UserDocument|null) {
     name: user.name,
     about: user.about,
     avatar: user.avatar
+  };
+}
+function validateUserLogged(user:UserDocument|null, token:string) {
+  if (!user) throw Object.assign(new Error(`No se pudo crear el usuario en este momento. Inténtelo más tarde`), { statusCode: 500 });
+  return {
+    user: {
+      _id: user._id,
+      email: user.email,
+      name: user.name,
+      about: user.about,
+      avatar: user.avatar
+    },
+    token: token
   };
 }
 function validateUserUpdated(user:UserDocument|null) {
