@@ -3,15 +3,18 @@ import Main from './Main/Main'
 import Footer from './Footer/Footer'
 import Login from './Sign/Login'
 import Register from './Sign/Register'
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useNavigate } from "react-router-dom";
 import { ProtectedRoute, PublicRoute, UnknownRoute } from "./ProtectedRoute/ProtectedRoute";
-import { loginUser, registerUser, getCurrentUser } from "../utils/auth";
-import { AuthProvider } from '../contexts/AuthProvider.tsx';
+import { loginUser, registerUser } from "../utils/auth";
+import { useAuth } from "../hooks/useAuth";
+//import type { CurrentToken } from "../../types/types";
 
 import { useCallback, useState } from 'react';
+import type { SubmitEvent } from 'react';
 import { CurrentUserProvider } from '../contexts/CurrentUserProvider';
 import { CardsProvider } from '../contexts/CardsProvider';
 import type { PopupConfig } from '../interfaces/ModalData.ts';
+import SignPopup from './Sign/SignPopup/SignPopup';
 
 function App() {
   const [popup, setPopup] = useState<PopupConfig | null>(null);
@@ -19,37 +22,88 @@ function App() {
   const handleOpenPopup = useCallback((popup: PopupConfig) => { 
     setPopup(popup); 
   }, []);
-  const handleClosePopup = useCallback(() => { 
+  
+  const navigate = useNavigate();
+  const handleClosePopup = useCallback(() => {
+    const wasRegistrationSuccessful = popup?.id === 'signup-success';
     setPopup(null); 
-  }, []);
-  return (
-    <AuthProvider getCurrentUser={getCurrentUser}>
-      <div className="page__content">
-        <Header />
-        <Routes>
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={
-              <CurrentUserProvider onClosePopup={handleClosePopup}>
-                <CardsProvider>
-                  <Main
-                    handleOpenPopup={handleOpenPopup}
-                    handleClosePopup={handleClosePopup}
-                    popup={popup}
-                  />
-                </CardsProvider>
-              </CurrentUserProvider>
-            }/>
-            <Route path="*" element={<UnknownRoute />} />
-          </Route>
-          <Route element={<PublicRoute />}>
-            <Route path="/signin" element={<Login loginUser={loginUser} />} />
-            <Route path="/signup" element={<Register registerUser={registerUser} />} />
-            <Route path="*" element={<UnknownRoute />} />
-          </Route>
-        </Routes>
-        <Footer />
-      </div>
-    </AuthProvider>
+    if (wasRegistrationSuccessful) navigate('/signin');
+  }, [popup, navigate]);
+
+  const { login } = useAuth();
+  async function handleLogin(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.checkValidity()) return;
+    const formData = new FormData(form);
+    const email = String(formData.get('email') ?? '');
+    const password = String(formData.get('password') ?? '');
+    try {
+      const { token, user } = await loginUser(email, password);
+      login(token, user);
+      navigate("/");
+    } catch {
+      handleOpenPopup({
+        id: 'signin-error',
+        contentClassName: 'popup__content_sign',
+        children: <SignPopup isSuccess={false} />,
+      });
+    }
+  }
+
+  async function handleRegister(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.checkValidity()) return;
+    const formData = new FormData(form);
+    const email = String(formData.get('email') ?? '');
+    const password = String(formData.get('password') ?? '');
+    try {
+      await registerUser(email, password);
+      handleOpenPopup({
+        id: 'signup-success',
+        contentClassName: 'popup__content_sign',
+        children: <SignPopup isSuccess />,
+      });
+    } catch {
+      handleOpenPopup({
+        id: 'signup-error',
+        contentClassName: 'popup__content_sign',
+        children: <SignPopup isSuccess={false} />,
+      });
+    }
+  }
+
+  return (  
+    <div className="page__content">
+      <Header />
+      <Routes>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={
+            <CurrentUserProvider onClosePopup={handleClosePopup}>
+              <CardsProvider>
+                <Main
+                  handleOpenPopup={handleOpenPopup}
+                  handleClosePopup={handleClosePopup}
+                  popup={popup}
+                />
+              </CardsProvider>
+            </CurrentUserProvider>
+          }/>
+          <Route path="*" element={<UnknownRoute />} />
+        </Route>
+        <Route element={<PublicRoute />}>
+          <Route path="/signin" element={
+            <Login onLogin={handleLogin} handleClosePopup={handleClosePopup} popup={popup} />
+          } />
+          <Route path="/signup" element={
+            <Register onRegister={handleRegister} handleClosePopup={handleClosePopup} popup={popup} />
+          } />
+          <Route path="*" element={<UnknownRoute />} />
+        </Route>
+      </Routes>
+      <Footer />
+    </div>
   )
 }
 

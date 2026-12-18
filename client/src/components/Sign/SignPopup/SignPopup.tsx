@@ -15,7 +15,7 @@ export default function SignPopup({ isSuccess }: SignPopupProps) {
       <img
         className="popup__sign-image"
         src={isSuccess ? passImage : failImage}
-        alt={isSuccess ? "Registro exitoso" : "Error en el registro"}
+        alt={isSuccess ? "Registro exitoso" : "Operación fallida"}
       />
       <h2 className="popup__sign-title" role={isSuccess ? "status" : "alert"}>
         {message}

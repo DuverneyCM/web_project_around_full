@@ -1,31 +1,21 @@
 import useFormValidation from "../../hooks/useFormValidation";
-import { useState } from "react";
-import { useAuth } from "../../hooks/useAuth";
-import { Link, useNavigate } from "react-router-dom";
-import type { CurrentToken } from "../../types/types";
+import { Link } from "react-router-dom";
+import type { SubmitEventHandler } from "react";
+import Popup from "../Main/Popup/Popup";
+import type { PopupConfig } from "../../interfaces/ModalData";
 
-type LoginProps = {loginUser: (email: string, password: string,) => Promise<CurrentToken>}
+type LoginProps = {
+  onLogin: SubmitEventHandler<HTMLFormElement>;
+  handleClosePopup: () => void;
+  popup: PopupConfig | null;
+}
 
-export default function Login({loginUser}: LoginProps) {
+export default function Login({ onLogin, handleClosePopup, popup }: LoginProps) {
   const { values, errors, isValid, handleInputChange } = useFormValidation();
-  const [submitError, setSubmitError] = useState("");
-  const { login } = useAuth();
-  const navigate = useNavigate();
-
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!isValid) return;
-    try {
-      const { token, user } = await loginUser(values.email, values.password);
-      login(token, user);
-      navigate("/");
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Algo salió mal");
-    }
-  }
 
   return (
-    <form className="form" onSubmit={handleSubmit} noValidate>
+    <>
+    <form className="form" onSubmit={onLogin} noValidate>
       <h1 className="form__title">Iniciar sesión</h1>
       <div className="form__input-container">
         <label className="form__label" htmlFor="loginEmail">
@@ -61,10 +51,21 @@ export default function Login({loginUser}: LoginProps) {
       <button className="form__submit-btn" type="submit" disabled={!isValid}>
         Iniciar sesión
       </button>
-      {submitError && <p className="form__error">{submitError}</p>}
       <Link className="form__auth-link" to="/signup">
         ¿Aún no eres miembro? Regístrate aquí
       </Link>
     </form>
+    {popup && (
+      <Popup
+        id={popup.id}
+        onClose={handleClosePopup}
+        title={popup.title}
+        isOpen
+        contentClassName={popup.contentClassName}
+      >
+        {popup.children}
+      </Popup>
+    )}
+    </>
   );
 }

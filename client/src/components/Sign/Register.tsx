@@ -1,46 +1,21 @@
 import useFormValidation from "../../hooks/useFormValidation";
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import type { CurrentUser } from "../../types/types";
-import SignPopup from "./SignPopup/SignPopup";
+import type { SubmitEventHandler } from "react";
+import { Link } from "react-router-dom";
 import Popup from "../Main/Popup/Popup";
 import type { PopupConfig } from "../../interfaces/ModalData";
 
-type RegisterProps = {registerUser: (email: string, password: string,) => Promise<CurrentUser>}
+type RegisterProps = {
+  onRegister: SubmitEventHandler<HTMLFormElement>;
+  handleClosePopup: () => void;
+  popup: PopupConfig | null;
+}
 
-export default function Register({registerUser}:RegisterProps) {
+export default function Register({ onRegister, handleClosePopup, popup }: RegisterProps) {
   const { values, errors, isValid, handleInputChange } = useFormValidation();
-  const [popup, setPopup] = useState<PopupConfig | null>(null);
-  const navigate = useNavigate();
-
-  function showRegistrationResult(isSuccess: boolean) {
-    setPopup({
-      id: isSuccess ? "signup-success" : "signup-error",
-      contentClassName: "popup__content_sign",
-      children: <SignPopup isSuccess={isSuccess} />,
-    });
-  }
-
-  function handleClosePopup() {
-    const wasSuccessful = popup?.id === "signup-success";
-    setPopup(null);
-    if (wasSuccessful) navigate("/signin");
-  }
-
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!isValid) return;
-    try {
-      await registerUser(values.email, values.password);
-      showRegistrationResult(true);
-    } catch {
-      showRegistrationResult(false);
-    }
-  }
 
   return (
     <>
-      <form className="form" onSubmit={handleSubmit} noValidate>
+      <form className="form" onSubmit={onRegister} noValidate>
         <h1 className="form__title">Registrate</h1>
         <div className="form__input-container">
           <label className="form__label" htmlFor="registerEmail">
