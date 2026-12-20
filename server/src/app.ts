@@ -14,7 +14,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.post("/signup", createUserTemplate);
 app.post("/signin", login);
-app.use((req, res, next) => { req.user = { _id: "6b16f78333f44619d4199f51" }; next(); });
 app.use(router);
 app.use(notFoundHandler);
 app.use(errorHandler);

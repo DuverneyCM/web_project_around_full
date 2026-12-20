@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { cardsRouter } from "./cards.js";
 import { usersRouter } from "./users.js";
+import { auth } from '../middleware/auth.js';
 
 const router = Router();
 
-router.use("/cards", cardsRouter);
-router.use("/users", usersRouter);
+router.use("/cards", auth, cardsRouter);
+router.use("/users", auth, usersRouter);
 
 router.use((req, res) => {
   res.status(404).json(
