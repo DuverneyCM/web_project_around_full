@@ -5,9 +5,8 @@ import Login from './Sign/Login'
 import Register from './Sign/Register'
 import { Routes, Route, useNavigate } from "react-router-dom";
 import { ProtectedRoute, PublicRoute, UnknownRoute } from "./ProtectedRoute/ProtectedRoute";
-import { loginUser, registerUser } from "../utils/auth";
+import api from "../utils/api";
 import { useAuth } from "../hooks/useAuth";
-//import type { CurrentToken } from "../../types/types";
 
 import { useCallback, useState } from 'react';
 import type { SubmitEvent } from 'react';
@@ -39,9 +38,10 @@ function App() {
     const email = String(formData.get('email') ?? '');
     const password = String(formData.get('password') ?? '');
     try {
-      const { token, user } = await loginUser(email, password);
+      const { token, user } = await api.loginUser(email, password);
       login(token, user);
       navigate("/");
+      await api.getCurrentUser(token);
     } catch {
       handleOpenPopup({
         id: 'signin-error',
@@ -59,7 +59,7 @@ function App() {
     const email = String(formData.get('email') ?? '');
     const password = String(formData.get('password') ?? '');
     try {
-      await registerUser(email, password);
+      await api.registerUser(email, password);
       handleOpenPopup({
         id: 'signup-success',
         contentClassName: 'popup__content_sign',

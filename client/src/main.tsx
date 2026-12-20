@@ -4,12 +4,12 @@ import { BrowserRouter } from 'react-router-dom';
 import './index.css'
 import App from './components/App.tsx'
 import { AuthProvider } from './contexts/AuthProvider.tsx';
-import { getCurrentUser } from "./utils/auth";
+import api from "./utils/api";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <AuthProvider getCurrentUser={getCurrentUser}>
+      <AuthProvider getCurrentUser={api.getCurrentUser}>
         <App />
       </AuthProvider>
     </BrowserRouter>

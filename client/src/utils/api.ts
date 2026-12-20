@@ -1,5 +1,6 @@
 import type {CardData} from "../interfaces/CardData.js";
 import type {UserData} from "../interfaces/UserData.js";
+import type {CurrentUser, CurrentToken} from "../types/types.js";
 
 
 type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
@@ -18,8 +19,15 @@ export class Api {
     this.headers = options.headers;
   }
 
-  async HTTPRequest<T>(endpoint: string, method: HttpMethod, body?: unknown): Promise<T> {
-    const options: RequestInit = { method, headers: this.headers };
+  private async HTTPRequest<T>(endpoint: string, method: HttpMethod, body?: unknown): Promise<T> {
+    const token = localStorage.getItem("auth-token");
+    const options: RequestInit = {
+      method,
+      headers: {
+        ...this.headers,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    };
     if (body !== undefined) {
       options.body = JSON.stringify(body);
     }
@@ -59,6 +67,63 @@ export class Api {
   }
 
 
+  private async authRequest<T>(endpoint: string, method: HttpMethod, options: RequestInit = {}):Promise<T> {
+    const res = await fetch(`${this.baseUrl}${endpoint}`, {
+      ...options,
+      method,
+      headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+      },
+    });
+    if (!res.ok) {
+      const error = await res.json();
+      throw new Error(error.error || error.message || "Error de autenticación");
+    }
+    return res.json() as T;
+  }
+
+  registerUser(email: string, password: string): Promise<CurrentUser> {
+    if (!email || !password ) throw new Error(`400 - uno de los campos se rellenó de forma incorrecta`);
+    const user = this.authRequest<CurrentUser>("/signup", "POST", {
+      body: JSON.stringify({ email, password }),
+    });
+    return user;
+  }
+
+  async loginUser(email: string, password: string): Promise<CurrentToken> {
+    if (!email || !password ) throw new Error(`400 - no se ha proporcionado uno o más campos`);
+    const { token, user } = await this.authRequest<CurrentToken>("/signin", "POST", {
+      body: JSON.stringify({ email, password }),
+    });
+    if (!user) throw new Error(`401 - no se ha encontrado al usuario con el correo electrónico especificado`);
+    return { token, user };
+  }
+
+  async getCurrentUser(token: string): Promise<CurrentUser> {
+    if (!token || !this.isValidTokenJWT(token)) {
+      throw new Error("400 — Token no proporcionado o proporcionado en formato incorrecto");
+    }
+    const user = await this.authRequest<CurrentUser>("/users/me", "GET", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!user) throw new Error("401 — El token provisto es inválido");
+    return user;
+  }
+
+  private isValidTokenJWT(token:string) {
+    if (typeof token !== "string") return false;
+
+    const trimmed = token.trim();
+    const parts = trimmed.split(".");
+    const base64UrlRegex = /^[A-Za-z0-9_-]+$/;
+
+    if (parts.length !== 3) return false;
+    if (!parts[0] || !parts[1] || !base64UrlRegex.test(parts[0]) || !base64UrlRegex.test(parts[1])) return false;
+    if (parts[2] && !base64UrlRegex.test(parts[2])) return false;
+
+    return true;
+  }
 }
 
 
@@ -70,53 +135,3 @@ const api = new Api({
 });
 
 export default api;
-
-
-import type { CurrentUser } from "../types/types.js";
-
-const AUTH_URL = "https://se-register-api.en.tripleten-services.com/v1";
-
-async function authRequest(path: string, options: RequestInit = {}) {
-  const res = await fetch(`${AUTH_URL}${path}`, {
-    ...options,
-    headers: {
-    "Content-Type": "application/json",
-    ...options.headers,
-    },
-  });
-  if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error.error || error.message || "Error de autenticación");
-  }
-  return res.json();
-}
-
-export async function getCurrentUser(token: string): Promise<CurrentUser> {
-  const { data } = await authRequest("/users/me", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return data;
-}
-
-export async function loginUser(
-  email: string,
-  password: string,
-): Promise<{ token: string; user: CurrentUser }> {
-  const { token } = await authRequest("/signin", {
-    method: "POST",
-    body: JSON.stringify({ email, password }),
-  });
-  const user = await getCurrentUser(token);
-  return { token, user };
-}
-
-export async function registerUser(
-  email: string,
-  password: string,
-): Promise<CurrentUser> {
-  const { data } = await authRequest("/signup", {
-    method: "POST",
-    body: JSON.stringify({ email, password }),
-  });
-  return data;
-}
