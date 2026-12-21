@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 
-const imageRegex: RegExp =
-  /^https?:\/\/(?:www\.)?[a-zA-Z0-9\-._~:/?#[\]@!$&'()*+,;=%]+\.(jpg|jpeg|png|gif|webp)$/i;
+const imageRegex: RegExp = /^https?:\/\/[^\s/$.?#][^\s]*$/i;
 
 const userSchema = new mongoose.Schema({
   name: {

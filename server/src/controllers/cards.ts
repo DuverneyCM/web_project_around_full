@@ -32,12 +32,33 @@ export const createCard: RequestHandler = async (req: Request, res: Response) =>
   if (!name || !link ) {
     throw Object.assign(new Error(`Faltan campos obligatorios: {name, link}`), { statusCode: 400 });
   }
+  await validateImageUrl(link);
   const owner = new mongoose.Types.ObjectId(validateUserId(req.user?._id));
   const likes:mongoose.Types.ObjectId[] = [];
   const createdAt = new Date().toISOString();
   const card = await Card.create({ name, link, owner, likes, createdAt });
   const cardWithIsLiked = validateIsLiked(validateCardCreated(card), userId);
   res.status(201).json( cardWithIsLiked );
+}
+
+async function validateImageUrl(value: unknown): Promise<void> {
+  let url: URL;
+  try {
+    url = new URL(String(value));
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+  } catch {
+    throw Object.assign(new Error('La URL debe usar HTTP o HTTPS.'), { statusCode: 400 });
+  }
+  try {
+    const response = await fetch(url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(10000) });
+    if (!response.ok || !response.headers.get('content-type')?.toLowerCase().startsWith('image/')) {
+      throw Object.assign(new Error('La URL no entrega una imagen válida.'), { statusCode: 400 });
+    }
+    await response.body?.cancel();
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode) throw error;
+    throw Object.assign(new Error('No se pudo verificar la URL de imagen.'), { statusCode: 400 });
+  }
 }
 
 export const deleteCard = async (req: Request, res: Response) => {

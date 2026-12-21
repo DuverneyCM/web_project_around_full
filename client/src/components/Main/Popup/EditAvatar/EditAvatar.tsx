@@ -7,17 +7,12 @@ export default function EditAvatar() {
   const { handleUpdateAvatar } = useContext(CurrentUserContext);
   const avatarRef = useRef<HTMLInputElement>(null);
   const [submitError, setSubmitError] = useState('');
-  const { formRef, errors, isValid, isCheckingImage, handleInputChange, validateImageUrl } = useFormValidation();
+  const { formRef, errors, isValid, handleInputChange } = useFormValidation();
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (avatarRef.current) {
       const avatar = avatarRef.current.value;
-      try {
-        await validateImageUrl('avatar', avatar);
-      } catch {
-        return;
-      }
       setSubmitError('');
       try {
         await handleUpdateAvatar({ avatar });
@@ -48,7 +43,7 @@ export default function EditAvatar() {
         id="change-avatar-form__avatar-error"
       >{errors.avatar}</span>
       {submitError && <span className="popup__error popup__error_visible">{submitError}</span>}
-      <button className="button popup__button" type="submit" disabled={!isValid || isCheckingImage}>Si</button>
+      <button className="button popup__button" type="submit" disabled={!isValid}>Si</button>
     </form>
   )
 }

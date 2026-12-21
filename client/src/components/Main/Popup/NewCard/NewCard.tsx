@@ -11,15 +11,10 @@ export default function NewCard({ onSuccess }: NewCardProps) {
   const [name, setName] = useState('');
   const [link, setLink] = useState('');
   const [submitError, setSubmitError] = useState('');
-  const { formRef, errors, isValid, isCheckingImage, handleInputChange, validateImageUrl } = useFormValidation();
+  const { formRef, errors, isValid, handleInputChange } = useFormValidation();
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    try {
-      await validateImageUrl('link', link);
-    } catch {
-      return;
-    }
     setSubmitError('');
     try {
       await handleAddPlaceSubmit({ name, link });
@@ -71,7 +66,7 @@ export default function NewCard({ onSuccess }: NewCardProps) {
     /></label>
     <span className={`popup__error ${errors.link ? 'popup__error_visible' : ''}`} id="new-card-form__link-error">{errors.link}</span>
     {submitError && <span className="popup__error popup__error_visible">{submitError}</span>}
-    <button className="button popup__button" type="submit" disabled={!isValid || isCheckingImage}>Crear</button>
+    <button className="button popup__button" type="submit" disabled={!isValid}>Crear</button>
   </form>
   )
 }

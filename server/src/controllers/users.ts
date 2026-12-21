@@ -132,11 +132,32 @@ export const updateMyUserAvatar: RequestHandler = async (req: Request, res: Resp
   if ( !avatar ) {
     throw Object.assign(new Error(`Faltan campos obligatorios: {avatar}`), { statusCode: 400 });
   }
+  await validateImageUrl(avatar);
   const user = await User.findByIdAndUpdate( id, { avatar },
     { returnDocument: 'after', runValidators: true }
   );
   res.json( validateUserUpdated(user) );
 };
+
+async function validateImageUrl(value: unknown): Promise<void> {
+  let url: URL;
+  try {
+    url = new URL(String(value));
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+  } catch {
+    throw Object.assign(new Error('La URL debe usar HTTP o HTTPS.'), { statusCode: 400 });
+  }
+  try {
+    const response = await fetch(url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(10000) });
+    if (!response.ok || !response.headers.get('content-type')?.toLowerCase().startsWith('image/')) {
+      throw Object.assign(new Error('La URL no entrega una imagen válida.'), { statusCode: 400 });
+    }
+    await response.body?.cancel();
+  } catch (error) {
+    if ((error as { statusCode?: number }).statusCode) throw error;
+    throw Object.assign(new Error('No se pudo verificar la URL de imagen.'), { statusCode: 400 });
+  }
+}
 
 // Functions
 
