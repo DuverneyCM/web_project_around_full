@@ -10,6 +10,22 @@ export const getCards: RequestHandler = async (req: Request, res: Response) => {
   res.json( cardsWithIsLiked );
 }
 
+export const getMyCards: RequestHandler = async (req: Request, res: Response) => {
+  const userId = validateUserId(req.user?._id);
+  const cards = await Card.find({ owner: new mongoose.Types.ObjectId(userId) });
+  validateCardFound(cards);
+  const cardsWithIsLiked = cards.map((card) => validateIsLiked(card, userId));
+  res.json(cardsWithIsLiked);
+};
+
+export const getCardsByUserId: RequestHandler = async (req: Request, res: Response) => {
+  const userId = validateUserId(req.user?._id);
+  const ownerId = validateUserId(req.params.id as string|undefined);
+  const cards = await Card.find({ owner: new mongoose.Types.ObjectId(ownerId) });
+  validateCardFound(cards);
+  res.json(cards.map((card) => validateIsLiked(card, userId)));
+};
+
 export const createCard: RequestHandler = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const { name, link } = req.body;
@@ -27,7 +43,10 @@ export const createCard: RequestHandler = async (req: Request, res: Response) =>
 export const deleteCard = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const id = validateCardId(req.params.id as string|undefined);
-  const card = await Card.findByIdAndDelete(id);
+  const card = await Card.findOneAndDelete({
+    _id: id,
+    owner: new mongoose.Types.ObjectId(userId),
+  });
   const cardWithIsLiked = validateIsLiked(validateCardUpdated(card), userId);
   res.json( cardWithIsLiked );
 };
@@ -57,14 +76,14 @@ export const unlikeCard = async (req: Request, res: Response) => {
 };
 
 // Functions
-function validateUserId(userId:string|undefined) {
-  if (!mongoose.Types.ObjectId.isValid(String(userId))) {
+function validateUserId(userId:string|undefined): string {
+  if (typeof userId !== "string" || !mongoose.Types.ObjectId.isValid(userId)) {
     throw Object.assign(new Error(`Error de autenticación: userID invalido`), { statusCode: 400 });
   }
   return userId;
 }
-function validateCardId(cardId:string|undefined) {
-  if (!mongoose.Types.ObjectId.isValid(String(cardId))) {
+function validateCardId(cardId:string|undefined): string {
+  if (typeof cardId !== "string" || !mongoose.Types.ObjectId.isValid(cardId)) {
     throw Object.assign(new Error(`cardId con formato invalido`), { statusCode: 400 });
   }
   return cardId;
