@@ -33,7 +33,12 @@ export class Api {
     }
     const res = await fetch(`${this.baseUrl}${endpoint}`, options);
     if (!res.ok) {
-      throw new Error(`Error: ${res.status}`);
+      let message = `Error: ${res.status}`;
+      try {
+        const payload = await res.json() as { message?: string; error?: string };
+        message = payload.message || payload.error || message;
+      } catch { /* response has no JSON body */ }
+      throw new Error(message);
     }
     return (await res.json()) as T;
   }

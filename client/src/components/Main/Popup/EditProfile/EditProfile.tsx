@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react'; 
+import { useState, useContext } from 'react';
 import CurrentUserContext from '../../../../contexts/CurrentUserContext'; 
 import useFormValidation from '../../../../hooks/useFormValidation';
 
@@ -6,11 +6,17 @@ export default function EditProfile() {
   const { currentUser, handleUpdateUser } = useContext(CurrentUserContext);
   const [title, setTitle] = useState(currentUser?.name || '');
   const [description, setDescription] = useState(currentUser?.about || '');
+  const [submitError, setSubmitError] = useState('');
   const { formRef, errors, isValid, handleInputChange } = useFormValidation();
 
-  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    handleUpdateUser({ title: title, description: description });
+    setSubmitError('');
+    try {
+      await handleUpdateUser({ title, description });
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'No se pudo actualizar el perfil.');
+    }
   };
 
   return (
@@ -57,6 +63,7 @@ export default function EditProfile() {
       <span className={`popup__error ${errors.description ? 'popup__error_visible' : ''}`} id="edit-profile-form__description-error">
         {errors.description}
       </span>
+      {submitError && <span className="popup__error popup__error_visible">{submitError}</span>}
       <button className="button popup__button" type="submit" disabled={!isValid}>Guardar</button>
     </form>
   )

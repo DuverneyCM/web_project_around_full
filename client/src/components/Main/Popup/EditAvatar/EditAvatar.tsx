@@ -1,4 +1,4 @@
-import { useRef, useContext } from 'react';
+import { useRef, useContext, useState } from 'react';
 import CurrentUserContext from '../../../../contexts/CurrentUserContext';
 import useFormValidation from '../../../../hooks/useFormValidation';
 
@@ -6,6 +6,7 @@ import useFormValidation from '../../../../hooks/useFormValidation';
 export default function EditAvatar() {
   const { handleUpdateAvatar } = useContext(CurrentUserContext);
   const avatarRef = useRef<HTMLInputElement>(null);
+  const [submitError, setSubmitError] = useState('');
   const { formRef, errors, isValid, isCheckingImage, handleInputChange, validateImageUrl } = useFormValidation();
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -17,7 +18,12 @@ export default function EditAvatar() {
       } catch {
         return;
       }
-      await handleUpdateAvatar({ avatar });
+      setSubmitError('');
+      try {
+        await handleUpdateAvatar({ avatar });
+      } catch (error) {
+        setSubmitError(error instanceof Error ? error.message : 'No se pudo actualizar el avatar.');
+      }
     }
   };
  
@@ -41,6 +47,7 @@ export default function EditAvatar() {
         className={`popup__error ${errors.avatar ? 'popup__error_visible' : ''}`}
         id="change-avatar-form__avatar-error"
       >{errors.avatar}</span>
+      {submitError && <span className="popup__error popup__error_visible">{submitError}</span>}
       <button className="button popup__button" type="submit" disabled={!isValid || isCheckingImage}>Si</button>
     </form>
   )

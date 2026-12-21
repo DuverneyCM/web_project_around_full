@@ -19,14 +19,9 @@ export function CardsProvider({ children }: CardsProviderProps) {
   }, []);
 
   const handleAddPlaceSubmit = useCallback(async (data: CardFormValues) => {
-    try {
       const newCard = await api.addCard(data);
       setCards((currentCards) => [newCard, ...currentCards]);
       return true;
-    } catch (error) {
-      console.error(error);
-      return false;
-    }
   }, []);
 
   const handleCardLike = useCallback(async (card: CardData) => {

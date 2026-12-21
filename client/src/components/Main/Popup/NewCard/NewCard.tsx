@@ -10,6 +10,7 @@ export default function NewCard({ onSuccess }: NewCardProps) {
   const { handleAddPlaceSubmit } = useContext(CardsContext);
   const [name, setName] = useState('');
   const [link, setLink] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const { formRef, errors, isValid, isCheckingImage, handleInputChange, validateImageUrl } = useFormValidation();
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -19,8 +20,13 @@ export default function NewCard({ onSuccess }: NewCardProps) {
     } catch {
       return;
     }
-    const wasAdded = await handleAddPlaceSubmit({ name, link });
-    if (wasAdded) onSuccess();
+    setSubmitError('');
+    try {
+      await handleAddPlaceSubmit({ name, link });
+      onSuccess();
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'No se pudo crear la tarjeta.');
+    }
   };
 
   return (
@@ -64,6 +70,7 @@ export default function NewCard({ onSuccess }: NewCardProps) {
         aria-describedby="new-card-form__link-error"
     /></label>
     <span className={`popup__error ${errors.link ? 'popup__error_visible' : ''}`} id="new-card-form__link-error">{errors.link}</span>
+    {submitError && <span className="popup__error popup__error_visible">{submitError}</span>}
     <button className="button popup__button" type="submit" disabled={!isValid || isCheckingImage}>Crear</button>
   </form>
   )

@@ -27,26 +27,18 @@ export function CurrentUserProvider({
   }, []);
 
   const handleUpdateUser = useCallback(async (data: ProfileFormValues) => {
-    try {
       const userData = await api.setUserInfo({
         name: data.title,
         about: data.description,
       });
       setCurrentUser(userData);
       onClosePopup();
-    } catch (error) {
-      console.error(error);
-    }
   }, [onClosePopup]);
 
   const handleUpdateAvatar = useCallback(async (data: AvatarFormValues) => {
-    try {
       const userData = await api.setAvatar(data);
       setCurrentUser(userData);
       onClosePopup();
-    } catch (error) {
-      console.error(error);
-    }
   }, [onClosePopup]);
 
   const CurrentUserContextValue = useMemo<CurrentUserContextType>(() => ({
