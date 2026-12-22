@@ -64,40 +64,54 @@ async function validateImageUrl(value: unknown): Promise<void> {
 export const deleteCard = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const id = validateCardId(req.params.id as string|undefined);
-  const card = await Card.findOneAndDelete({
-    _id: id,
-    owner: new mongoose.Types.ObjectId(userId),
-  });
-  const cardWithIsLiked = validateIsLiked(validateCardUpdated(card), userId);
+  const card = await Card.findById(id);
+  if (!card)
+    throw Object.assign(new Error('No se encontró la imagen.'), { statusCode: 404 });
+  if (card.owner.toString() !== userId)
+    throw Object.assign(new Error('No puedes eliminar una imagen que no es tuya.'), { statusCode: 403 });
+  await card.deleteOne();
+
+  const cardWithIsLiked = validateIsLiked(card, userId);
   res.json( cardWithIsLiked );
 };
 
 export const likeCard = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const id = validateCardId(req.params.id as string|undefined);
-  const card = await Card.findByIdAndUpdate(
-    id,
+  const card = await Card.findById(id);
+  if (!card)
+    throw Object.assign(new Error('No se encontró la imagen.'), { statusCode: 404 });
+  if (card.owner.toString() !== userId)
+    throw Object.assign(new Error('No puedes dar/quitar like a una imagen que no es tuya, aunque debería :('), { statusCode: 403 });
+  await card.updateOne(
     { $addToSet: { likes: req.user?._id } },
     { returnDocument: 'after' }
   );
-  const cardWithIsLiked = validateIsLiked(validateCardUpdated(card), userId);
+  const cardWithIsLiked = validateIsLiked(card, userId);
   res.json( cardWithIsLiked );
 };
 
 export const unlikeCard = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const id = validateCardId(req.params.id as string|undefined);
-  const card = await Card.findByIdAndUpdate(
-    id,
+  const card = await Card.findById(id);
+  if (!card)
+    throw Object.assign(new Error('No se encontró la imagen.'), { statusCode: 404 });
+  if (card.owner.toString() !== userId)
+    throw Object.assign(new Error('No puedes dar/quitar like a una imagen que no es tuya, aunque debería :('), { statusCode: 403 });
+  await card.updateOne(
     { $pull: { likes: req.user?._id } },
     { returnDocument: 'after' }
   );
-  const cardWithIsLiked = validateIsLiked(validateCardUpdated(card), userId);
+  const cardWithIsLiked = validateIsLiked(card, userId);
   res.json( cardWithIsLiked );
 };
 
 // Functions
 function validateUserId(userId:string|undefined): string {
+  if (!userId) {
+    throw Object.assign(new Error('Usuario no existe o no autorizado.'), { statusCode: 401 });
+  }
   if (typeof userId !== "string" || !mongoose.Types.ObjectId.isValid(userId)) {
     throw Object.assign(new Error(`Error de autenticación: userID invalido`), { statusCode: 400 });
   }
@@ -117,11 +131,6 @@ function validateCardCreated(card:CardDocument|null) {
   if (!card) throw Object.assign(new Error(`No se pudo crear la tarjeta en este momento. Inténtelo más tarde`), { statusCode: 500 });
   return card;
 }
-function validateCardUpdated(card:CardDocument|null) {
-  if (!card) throw Object.assign(new Error(`Actualización no completada: no se encontró la tarjeta en la base de datos`), { statusCode: 404 });
-  return card;
-}
-
 function validateIsLiked(card:CardDocument, userId?:string) {
   const { _id, name, link, owner, createdAt, likes } = card;
   return {
