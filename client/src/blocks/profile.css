@@ -44,7 +44,6 @@
   position: relative;
   margin-right: 29px;
   border-radius: 50%;
-  cursor: pointer;
 }
 
 .profile__image-container::after {
@@ -58,11 +57,15 @@
   pointer-events: none;
 }
 
-.profile__image-container:hover::after {
+.profile__image-container_editable {
+  cursor: pointer;
+}
+
+.profile__image-container_editable:hover::after {
   opacity: 1;
 }
 
-.profile__image-container:hover .profile__image {
+.profile__image-container_editable:hover .profile__image {
   opacity: 0.8;
 }
 

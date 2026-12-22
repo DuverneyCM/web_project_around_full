@@ -7,6 +7,7 @@ import Card from './Card/Card.tsx';
 import type { PopupConfig } from '../../interfaces/ModalData.ts';
 import type { CardData } from '../../interfaces/CardData.ts';
 import { useCallback, useContext } from 'react';
+import { useLocation } from 'react-router-dom';
 import CurrentUserContext from '../../contexts/CurrentUserContext';
 import CardsContext from '../../contexts/CardsContext';
 
@@ -17,6 +18,8 @@ type MainProps = {
 };
 
 function Main({ handleOpenPopup, handleClosePopup, popup }: MainProps) {
+  const { pathname } = useLocation();
+  const canManageOwnContent = pathname === '/me';
   const { currentUser } = useContext(CurrentUserContext);
   const { cards, handleCardLike, handleCardDelete } = useContext(CardsContext);
 
@@ -53,30 +56,30 @@ function Main({ handleOpenPopup, handleClosePopup, popup }: MainProps) {
   return (
     <main className="content">
       <section className="profile page__section">
-        <div className="profile__image-container">
+        <div className={`profile__image-container ${canManageOwnContent ? 'profile__image-container_editable' : ''}`}>
           <img
             className="profile__image"
             src={currentUser?.avatar}
             alt={currentUser?.name}
-            onClick={() => handleOpenPopup(formUpdateAvatar)}
+            onClick={canManageOwnContent ? () => handleOpenPopup(formUpdateAvatar) : undefined}
           />
         </div>
         <div className="profile__info">
           <h1 className="profile__title">{currentUser?.name}</h1>
-          <button
+          {canManageOwnContent && <button
             aria-label="Editar perfil"
             className="profile__edit-button"
             type="button"
             onClick={() => handleOpenPopup(formEditProfileInfo)}
-          ></button>
+          ></button>}
           <p className="profile__description">{currentUser?.about}</p>
         </div>
-        <button
+        {canManageOwnContent && <button
           aria-label="Agregar tarjeta"
           className="profile__add-button"
           type="button"
           onClick={() => handleOpenPopup(formAddNewCard)}
-        ></button>
+        ></button>}
       </section>
       <section className="cards page__section">
         <ul className="cards__list">
@@ -86,7 +89,7 @@ function Main({ handleOpenPopup, handleClosePopup, popup }: MainProps) {
               card={card} 
               onImageClick={handleOpenPopup}
               handleCardLike={handleCardLike}
-              onDeleteButtonClick={handleDeleteCardRequest}
+              onDeleteButtonClick={canManageOwnContent ? handleDeleteCardRequest : undefined}
             />
           ))}
         </ul>

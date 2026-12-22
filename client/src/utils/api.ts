@@ -42,11 +42,20 @@ export class Api {
     }
     return (await res.json()) as T;
   }
-  getInitialCards(): Promise<CardData[]> {
+  getAllCards(): Promise<CardData[]> {
     return this.HTTPRequest<CardData[]>("/cards", "GET");
+  }
+  getMyCards(): Promise<CardData[]> {
+    return this.HTTPRequest<CardData[]>("/cards/me", "GET");
+  }
+  getCardsByUserId(userId: string): Promise<CardData[]> {
+    return this.HTTPRequest<CardData[]>(`/cards/user/${encodeURIComponent(userId)}`, "GET");
   }
   getUserInfo(): Promise<UserData> {
     return this.HTTPRequest<UserData>("/users/me", "GET");
+  }
+  getUserById(userId: string): Promise<UserData> {
+    return this.HTTPRequest<UserData>(`/users/${encodeURIComponent(userId)}`, "GET");
   }
   setUserInfo(data: { name: string; about: string }): Promise<UserData> {
     return this.HTTPRequest<UserData>("/users/me", "PATCH", data);

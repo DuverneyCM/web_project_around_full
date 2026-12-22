@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import type { ReactNode } from "react";
 import CurrentUserContext from "./CurrentUserContext";
 import api from "../utils/api";
@@ -19,12 +20,16 @@ export function CurrentUserProvider({
   onClosePopup,
 }: CurrentUserProviderProps) {
   const [currentUser, setCurrentUser] = useState<UserData | null>(null);
+  const { pathname } = useLocation();
+  const { id } = useParams<{ id: string }>();
 
   useEffect(() => {
-    api.getUserInfo()
+    const isUserProfileRoute = id && (pathname === `/${id}` || pathname === `/user/${id}`);
+    const request = isUserProfileRoute ? api.getUserById(id) : api.getUserInfo();
+    request
       .then(setCurrentUser)
       .catch((error) => console.error(error));
-  }, []);
+  }, [pathname, id]);
 
   const handleUpdateUser = useCallback(async (data: ProfileFormValues) => {
       const userData = await api.setUserInfo({

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import type { ReactNode } from "react";
 import CardsContext from "./CardsContext";
 import api from "../utils/api";
@@ -11,12 +12,19 @@ type CardsProviderProps = {
 
 export function CardsProvider({ children }: CardsProviderProps) {
   const [cards, setCards] = useState<CardData[]>([]);
+  const { pathname } = useLocation();
+  const { id } = useParams<{ id: string }>();
 
   useEffect(() => {
-    api.getInitialCards()
+    const request = pathname === '/me'
+      ? api.getMyCards()
+      : ((pathname.startsWith('/user/') || pathname === `/${id}`) && id)
+        ? api.getCardsByUserId(id)
+        : api.getAllCards();
+    request
       .then(setCards)
       .catch((error) => console.error(error));
-  }, []);
+  }, [pathname, id]);
 
   const handleAddPlaceSubmit = useCallback(async (data: CardFormValues) => {
       const newCard = await api.addCard(data);

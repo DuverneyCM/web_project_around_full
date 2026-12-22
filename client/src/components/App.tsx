@@ -90,7 +90,13 @@ function App() {
               </CardsProvider>
             </CurrentUserProvider>
           }/>
-          <Route path="*" element={<UnknownRoute />} />
+          <Route path="/:id" element={
+            <CurrentUserProvider onClosePopup={handleClosePopup}>
+              <CardsProvider>
+                <Main handleOpenPopup={handleOpenPopup} handleClosePopup={handleClosePopup} popup={popup} />
+              </CardsProvider>
+            </CurrentUserProvider>
+          } />
         </Route>
         <Route element={<PublicRoute />}>
           <Route path="/signin" element={
