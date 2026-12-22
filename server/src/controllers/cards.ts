@@ -2,7 +2,7 @@ import type { RequestHandler, Request, Response } from "express";
 import Card, {type CardDocument} from "../models/card.js";
 import mongoose from "mongoose";
 
-export const getCards: RequestHandler = async (req: Request, res: Response) => {
+export const getAllCards: RequestHandler = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const cards = await Card.find({});
   validateCardFound(cards)
@@ -78,15 +78,13 @@ export const deleteCard = async (req: Request, res: Response) => {
 export const likeCard = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const id = validateCardId(req.params.id as string|undefined);
-  const card = await Card.findById(id);
+  const card = await Card.findByIdAndUpdate(
+    id,
+    { $addToSet: { likes: userId } },
+    { returnDocument: 'after' },
+  );
   if (!card)
     throw Object.assign(new Error('No se encontró la imagen.'), { statusCode: 404 });
-  if (card.owner.toString() !== userId)
-    throw Object.assign(new Error('No puedes dar/quitar like a una imagen que no es tuya, aunque debería :('), { statusCode: 403 });
-  await card.updateOne(
-    { $addToSet: { likes: req.user?._id } },
-    { returnDocument: 'after' }
-  );
   const cardWithIsLiked = validateIsLiked(card, userId);
   res.json( cardWithIsLiked );
 };
@@ -94,15 +92,13 @@ export const likeCard = async (req: Request, res: Response) => {
 export const unlikeCard = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const id = validateCardId(req.params.id as string|undefined);
-  const card = await Card.findById(id);
+  const card = await Card.findByIdAndUpdate(
+    id,
+    { $pull: { likes: userId } },
+    { returnDocument: 'after' },
+  );
   if (!card)
     throw Object.assign(new Error('No se encontró la imagen.'), { statusCode: 404 });
-  if (card.owner.toString() !== userId)
-    throw Object.assign(new Error('No puedes dar/quitar like a una imagen que no es tuya, aunque debería :('), { statusCode: 403 });
-  await card.updateOne(
-    { $pull: { likes: req.user?._id } },
-    { returnDocument: 'after' }
-  );
   const cardWithIsLiked = validateIsLiked(card, userId);
   res.json( cardWithIsLiked );
 };
