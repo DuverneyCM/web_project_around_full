@@ -7,13 +7,14 @@ import cors from "cors";
 import router from "./routes/router.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { createUserTemplate, login } from "./controllers/users.js";
+import { loginLimiter, registerLimiter } from './middleware/limiter.js';
 
 const app = express();
 app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.post("/signup", createUserTemplate);
-app.post("/signin", login);
+app.post("/signup", registerLimiter, createUserTemplate);
+app.post("/signin", loginLimiter, login);
 app.use(router);
 app.use(notFoundHandler);
 app.use(errorHandler);
