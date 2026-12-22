@@ -10,11 +10,11 @@ export function ProtectedRoute() {
 export function PublicRoute() {
   const { isAuthenticated, isLoading } = useAuth();
   if (isLoading) return null;
-  return isAuthenticated ? <Navigate to="/" replace /> : <Outlet />;
+  return isAuthenticated ? <Navigate to="/me" replace /> : <Outlet />;
 }
 
 export function UnknownRoute() {
   const { isAuthenticated, isLoading } = useAuth();
   if (isLoading) return null;
-  return (<Navigate to={isAuthenticated ? "/" : "/signin"} replace /> );
+  return (<Navigate to={isAuthenticated ? "/me" : "/signin"} replace /> );
 }

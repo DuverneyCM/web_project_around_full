@@ -40,7 +40,7 @@ function App() {
     try {
       const { token, user } = await api.loginUser(email, password);
       login(token, user);
-      navigate("/");
+      navigate("/me");
       await api.getCurrentUser(token);
     } catch {
       handleOpenPopup({
@@ -79,6 +79,17 @@ function App() {
       <Header />
       <Routes>
         <Route element={<ProtectedRoute />}>
+          <Route path="/me" element={
+            <CurrentUserProvider onClosePopup={handleClosePopup}>
+              <CardsProvider>
+                <Main
+                  handleOpenPopup={handleOpenPopup}
+                  handleClosePopup={handleClosePopup}
+                  popup={popup}
+                />
+              </CardsProvider>
+            </CurrentUserProvider>
+          } />
           <Route path="/" element={
             <CurrentUserProvider onClosePopup={handleClosePopup}>
               <CardsProvider>
