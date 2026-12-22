@@ -123,9 +123,13 @@ function validateCardUpdated(card:CardDocument|null) {
 }
 
 function validateIsLiked(card:CardDocument, userId?:string) {
-  const { __v, likes, ...cardData } = card.toObject();
+  const { _id, name, link, owner, createdAt, likes } = card;
   return {
-    ...cardData,
-    isLiked: card.likes.some((id) => id.toString() === userId),
-  }
+    _id: _id.toString(),
+    name,
+    link,
+    owner: owner.toString(),
+    createdAt: new Date(createdAt).toISOString(),
+    isLiked: likes.some((id) => id.toString() === userId),
+  };
 }

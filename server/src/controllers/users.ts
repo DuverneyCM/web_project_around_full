@@ -7,19 +7,19 @@ import jwt from 'jsonwebtoken';
 export const getUsers: RequestHandler = async (req: Request, res: Response) => {
   validateUserId(req.user?._id);
   const users = await User.find({});
-  res.json(users);
+  res.json(users.map(toUserData));
 };
 
 export const getMyUser: RequestHandler = async (req: Request, res: Response) => {
   const id = validateUserId(req.user?._id);
   const user = await User.findById(id);
-  res.json( validateUserFound(user) );
+  res.json(toUserData(validateUserFound(user)));
 }
 
 export const getUserByID: RequestHandler = async (req: Request, res: Response) => {
   const id = validateUserId(req.params.id as string|undefined);
   const user = await User.findById(id);
-  res.json( validateUserFound(user) );
+  res.json(toUserData(validateUserFound(user)));
 }
 
 export const createUserWithData: RequestHandler = async (req: Request, res: Response) => {
@@ -99,7 +99,7 @@ export const updateUserInfoById: RequestHandler = async (req: Request, res: Resp
   const user = await User.findByIdAndUpdate( id, { name, about },
     { returnDocument: 'after', runValidators: true }
   );
-  res.json( validateUserUpdated(user) );
+  res.json(toUserData(validateUserUpdated(user)));
 };
 
 export const updateUserAvatarById: RequestHandler = async (req: Request, res: Response) => {
@@ -111,7 +111,7 @@ export const updateUserAvatarById: RequestHandler = async (req: Request, res: Re
   const user = await User.findByIdAndUpdate( id, { avatar },
     { returnDocument: 'after', runValidators: true }
   );
-  res.json( validateUserUpdated(user) );
+  res.json(toUserData(validateUserUpdated(user)));
 };
 
 export const updateMyUserInfo: RequestHandler = async (req: Request, res: Response) => {
@@ -123,7 +123,7 @@ export const updateMyUserInfo: RequestHandler = async (req: Request, res: Respon
   const user = await User.findByIdAndUpdate( id, { name, about },
     { returnDocument: 'after', runValidators: true }
   );
-  res.json( validateUserUpdated(user) );
+  res.json(toUserData(validateUserUpdated(user)));
 };
 
 export const updateMyUserAvatar: RequestHandler = async (req: Request, res: Response) => {
@@ -136,7 +136,7 @@ export const updateMyUserAvatar: RequestHandler = async (req: Request, res: Resp
   const user = await User.findByIdAndUpdate( id, { avatar },
     { returnDocument: 'after', runValidators: true }
   );
-  res.json( validateUserUpdated(user) );
+  res.json(toUserData(validateUserUpdated(user)));
 };
 
 async function validateImageUrl(value: unknown): Promise<void> {
@@ -173,28 +173,25 @@ function validateUserFound(user:UserDocument|null) {
 }
 function validateUserCreated(user:UserDocument|null) {
   if (!user) throw Object.assign(new Error(`No se pudo crear el usuario en este momento. Inténtelo más tarde`), { statusCode: 500 });
-  return {
-    _id: user._id,
-    email: user.email,
-    name: user.name,
-    about: user.about,
-    avatar: user.avatar
-  };
+  return { ...toUserData(user), email: user.email };
 }
 function validateUserLogged(user:UserDocument|null, token:string) {
   if (!user) throw Object.assign(new Error(`No se pudo crear el usuario en este momento. Inténtelo más tarde`), { statusCode: 500 });
   return {
-    user: {
-      _id: user._id,
-      email: user.email,
-      name: user.name,
-      about: user.about,
-      avatar: user.avatar
-    },
+    user: { ...toUserData(user), email: user.email },
     token: token
   };
 }
 function validateUserUpdated(user:UserDocument|null) {
   if (!user) throw Object.assign(new Error(`Actualización no completada: no se encontró el usuario en la base de datos`), { statusCode: 404 });
   return user;
+}
+
+function toUserData(user: UserDocument) {
+  return {
+    _id: user._id.toString(),
+    name: user.name,
+    about: user.about,
+    avatar: user.avatar,
+  };
 }
