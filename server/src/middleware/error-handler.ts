@@ -17,8 +17,6 @@ export const errorHandler = (
 
 export function notFoundHandler(req: Request, res: Response) {
   res.status(404).json({
-    success: false,
-    data: null,
     error: `Ruta ${req.method} ${req.path} no encontrada`,
   });
 }
