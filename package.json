@@ -6,11 +6,5 @@
     "dev:client": "npm run dev --prefix client",
     "dev:server": "npm run dev --prefix server",
     "install:all": "cd client && npm install && cd ../server && npm install && cd .."
-  },
-  "dependencies": {
-    "jsonwebtoken": "^9.0.3"
-  },
-  "devDependencies": {
-    "@types/jsonwebtoken": "^9.0.10"
   }
 }
