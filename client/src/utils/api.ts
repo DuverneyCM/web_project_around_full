@@ -43,10 +43,10 @@ export class Api {
     return (await res.json()) as T;
   }
   getAllCards(): Promise<CardData[]> {
-    return this.HTTPRequest<CardData[]>("/cards", "GET");
+    return this.HTTPRequest<CardData[]>("/cards/all", "GET");
   }
   getMyCards(): Promise<CardData[]> {
-    return this.HTTPRequest<CardData[]>("/cards/me", "GET");
+    return this.HTTPRequest<CardData[]>("/cards", "GET");
   }
   getCardsByUserId(userId: string): Promise<CardData[]> {
     return this.HTTPRequest<CardData[]>(`/cards/user/${encodeURIComponent(userId)}`, "GET");

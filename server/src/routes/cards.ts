@@ -3,8 +3,8 @@ import { getAllCards, getMyCards, getCardsByUserId, createCard, deleteCard, like
 
 const cardsRouter = Router();
 
-cardsRouter.get("/", getAllCards);
-cardsRouter.get("/me", getMyCards);
+cardsRouter.get("/", getMyCards);
+cardsRouter.get("/all", getAllCards);
 cardsRouter.get("/user/:id", getCardsByUserId);
 cardsRouter.post("/", createCard);
 cardsRouter.put("/:id/likes", likeCard);

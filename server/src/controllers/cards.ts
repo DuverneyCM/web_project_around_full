@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 
 export const getAllCards: RequestHandler = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
-  const cards = await Card.find({});
+  const cards = await Card.find({}).sort({ createdAt: -1 });
   validateCardFound(cards)
   const cardsWithIsLiked = cards.map((card) => validateIsLiked(card, userId));
   res.json( cardsWithIsLiked );
@@ -12,7 +12,7 @@ export const getAllCards: RequestHandler = async (req: Request, res: Response) =
 
 export const getMyCards: RequestHandler = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
-  const cards = await Card.find({ owner: new mongoose.Types.ObjectId(userId) });
+  const cards = await Card.find({ owner: new mongoose.Types.ObjectId(userId) }).sort({ createdAt: -1 });
   validateCardFound(cards);
   const cardsWithIsLiked = cards.map((card) => validateIsLiked(card, userId));
   res.json(cardsWithIsLiked);
@@ -21,7 +21,7 @@ export const getMyCards: RequestHandler = async (req: Request, res: Response) =>
 export const getCardsByUserId: RequestHandler = async (req: Request, res: Response) => {
   const userId = validateUserId(req.user?._id);
   const ownerId = validateUserId(req.params.id as string|undefined);
-  const cards = await Card.find({ owner: new mongoose.Types.ObjectId(ownerId) });
+  const cards = await Card.find({ owner: new mongoose.Types.ObjectId(ownerId) }).sort({ createdAt: -1 });
   validateCardFound(cards);
   res.json(cards.map((card) => validateIsLiked(card, userId)));
 };
