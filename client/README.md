@@ -1,13 +1,15 @@
 # Cliente — Around the U.S.
 
-Interfaz web adaptable para explorar lugares de Estados Unidos. Permite crear una cuenta, iniciar sesión, editar el perfil, publicar tarjetas con imágenes, dar likes y abrir las fotografías en una vista ampliada.
+Interfaz web adaptable para explorar lugares de Estados Unidos. Permite crear una cuenta, iniciar sesión, consultar perfiles y tarjetas, editar el perfil propio, publicar tarjetas, dar likes y abrir fotografías en una vista ampliada.
 
 ## Funcionalidad
 
 - Registro e inicio de sesión con rutas públicas y protegidas.
-- Galería de lugares, creación de tarjetas, likes y eliminación con confirmación.
-- Edición del nombre, la descripción y el avatar.
-- Validación de campos y comprobación asíncrona de las URL de imágenes.
+- `/` muestra todas las tarjetas; `/me` muestra el perfil y las tarjetas del usuario autenticado.
+- `/:id` muestra el perfil y las tarjetas del usuario con ese ID. No presenta controles para editar perfil/avatar, agregar tarjetas o eliminar tarjetas.
+- Likes disponibles en las galerías. En `/me`, el usuario también puede crear tarjetas y eliminar las propias.
+- Edición del nombre, descripción y avatar en el perfil propio.
+- Validación de campos y comprobación de que las URLs HTTP/HTTPS entreguen una imagen.
 - Popups para editar, confirmar acciones y comunicar el resultado del registro.
 - Header adaptable con menú móvil para la cuenta.
 
@@ -31,6 +33,8 @@ Más capturas de registro e inicio de sesión: [`../docs/images`](../docs/images
 - CSS modular con BEM, Flexbox, Grid y media queries.
 - Validación nativa de formularios y verificación de que una URL HTTP/HTTPS carga una imagen.
 
+El login redirige a `/me`. Las solicitudes a las rutas protegidas de la API incluyen el token Bearer guardado durante la autenticación.
+
 ## Requisitos y ejecución
 
 Se necesita Node.js y npm. Desde la raíz del repositorio, instala ambos paquetes con `npm run install:all`. Después inicia la API en una terminal:
@@ -45,7 +49,7 @@ Y el cliente en otra:
 npm run dev:client
 ```
 
-Vite se configura para el puerto `3000`; abre la URL que indique la terminal. El cliente consulta la API Express en `http://localhost:3001` y usa la API de autenticación de TripleTen para registro e inicio de sesión.
+Vite se configura para el puerto `3000`; abre la URL que indique la terminal. El cliente consulta la API Express en `http://localhost:3001` para autenticación y datos.
 
 También puedes trabajar desde esta carpeta:
 

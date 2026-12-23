@@ -1,106 +1,89 @@
 # API — Around the U.S.
 
-API REST desarrollada con Express para servir perfiles y tarjetas de lugares de la aplicación Around the U.S. Persiste los datos en MongoDB y ofrece operaciones para consultar y actualizar usuarios, gestionar tarjetas y registrar likes.
+API REST con Express y MongoDB para autenticación, perfiles de usuario y tarjetas de lugares.
 
-## Funcionalidad
+## Despliegue
 
-- Consultar usuarios, el usuario actual y usuarios por ID.
-- Crear usuarios con los datos enviados o con un usuario de plantilla.
-- Actualizar nombre, descripción y avatar.
-- Consultar y crear tarjetas; eliminar tarjetas por ID.
-- Añadir y quitar likes a las tarjetas.
-- Validar datos e IDs y responder con errores HTTP centralizados.
+- **API:** [webprojectaroundfull-server-dcm.vercel.app](https://webprojectaroundfull-server-dcm.vercel.app/)
+- **Cliente:** [webprojectaroundfull-client-dcm.vercel.app](https://webprojectaroundfull-client-dcm.vercel.app/)
+- **Demostración:** [Video en Loom](https://www.loom.com/share/312a1f1739b14a3492b17ec9e94ef4c7)
 
-El servidor usa CORS para aceptar solicitudes del cliente local (`http://localhost:3000`). Actualmente asigna un ID fijo a `req.user` como usuario de desarrollo; la API no valida aquí el token de la sesión de React. El registro e inicio de sesión del cliente usan el servicio de autenticación de TripleTen.
+## Funcionalidades
 
-## Tecnologías y técnicas
+- Registro e inicio de sesión con contraseñas cifradas y tokens JWT.
+- Operaciones de consulta y actualización de usuarios y perfiles.
+- Consulta de todas las tarjetas, las propias o las de un usuario por ID.
+- Creación y eliminación de tarjetas, y alta/baja de likes.
+- Validación de URLs HTTP/HTTPS y comprobación de que las imágenes respondan con un tipo `image/*` al crear tarjetas o actualizar el avatar.
+- CORS configurable, limitadores para login/registro y manejo centralizado de errores.
 
-- Node.js, Express 5 y TypeScript.
-- MongoDB y Mongoose para modelos y consultas.
-- API REST organizada en rutas, controladores y modelos.
-- Middleware para CORS, parsing JSON, usuario de desarrollo y manejo de errores.
-- ES Modules y modo de desarrollo con `tsx watch`.
-- ESLint para revisar el código.
+## Middlewares
 
-## Capturas de la aplicación cliente
+- `cors`: permite los orígenes indicados en `CLIENT_ORIGIN`.
+- `express.json()` y `express.urlencoded()`: procesan cuerpos JSON y formularios.
+- `auth`: valida el token Bearer con `jsonwebtoken` y asigna el usuario autenticado a la petición.
+- `express-rate-limit`: limita intentos de login (10 por 15 minutos) y registro (20 por hora).
+- `errorHandler` y `notFoundHandler`: devuelven errores HTTP centralizados y respuestas para rutas inexistentes.
+- `trust proxy`: habilita la lectura correcta de IP detrás del proxy de Vercel para los limitadores.
 
-El servidor no tiene interfaz gráfica; estas imágenes muestran el cliente que consume la API:
+Las rutas de usuarios y tarjetas requieren `Authorization: Bearer <token>`. Las rutas de autenticación `/signup` y `/signin` son públicas.
 
-| Escritorio | Móvil |
-|:--:|:--:|
-| ![Cliente en escritorio](../docs/images/Screenshot_screen_1024_logged.png) | ![Cliente en móvil](../docs/images/Screenshot_screen_320_logged_close.png) |
+## Rutas
 
-## Requisitos y ejecución
+### Autenticación
 
-- Node.js y npm.
-- MongoDB local disponible en `mongodb://127.0.0.1:27017/aroundb`.
+| Método | Ruta | Descripción |
+|:--|:--|:--|
+| `POST` | `/signup` | Registra una cuenta con email y contraseña. |
+| `POST` | `/signin` | Inicia sesión y devuelve usuario y JWT. |
+| `GET` | `/health` | Comprueba que la API está disponible. |
 
-Desde la raíz del repositorio, instala las dependencias con `npm run install:all`. Asegúrate de que MongoDB esté activo y ejecuta:
+### Usuarios (requieren JWT)
+
+| Método | Ruta | Descripción |
+|:--|:--|:--|
+| `GET` | `/users` | Lista usuarios. |
+| `GET` | `/users/me` | Devuelve el usuario autenticado. |
+| `GET` | `/users/:id` | Busca un usuario por ID. |
+| `PATCH` | `/users/me` | Actualiza nombre y descripción propios. |
+| `PATCH` | `/users/me/avatar` | Actualiza el avatar propio. |
+| `PATCH` | `/users/:id` | Actualiza nombre y descripción por ID; el controller restringe la operación al usuario autenticado. |
+| `PATCH` | `/users/:id/avatar` | Actualiza avatar por ID; restringido al usuario autenticado. |
+
+### Tarjetas (requieren JWT)
+
+| Método | Ruta | Descripción |
+|:--|:--|:--|
+| `GET` | `/cards` | Lista todas las tarjetas e indica si el usuario autenticado dio like. |
+| `GET` | `/cards/me` | Lista las tarjetas del usuario autenticado. |
+| `GET` | `/cards/user/:id` | Lista las tarjetas de un usuario. |
+| `POST` | `/cards` | Crea una tarjeta con `name` y `link`. |
+| `DELETE` | `/cards/:id` | Elimina una tarjeta propia. |
+| `PUT` | `/cards/:id/likes` | Da like a una tarjeta. |
+| `DELETE` | `/cards/:id/likes` | Quita el like. |
+
+## Configuración local
+
+Requisitos: Node.js, npm y MongoDB. Usa `.env.example` como referencia para crear `.env` y configura `MONGO_URI`, `JWT_SECRET`, `PORT` y `CLIENT_ORIGIN`. `CLIENT_ORIGIN` acepta una lista separada por comas. No publiques secretos ni credenciales.
+
+Desde la raíz instala dependencias con `npm run install:all`; luego inicia:
 
 ```bash
 npm run dev:server
 ```
 
-El servidor escucha en `http://localhost:3001`.
+Desde esta carpeta también puedes usar `npm install`, `npm run dev` o `npm run build`.
 
-Desde esta carpeta, los comandos equivalentes son:
+## Tecnologías
 
-```bash
-npm install
-npm run dev
-```
-
-## Rutas disponibles
-
-### Usuarios
-
-| Método | Ruta | Descripción |
-|:--|:--|:--|
-| `GET` | `/users` | Lista todos los usuarios. |
-| `GET` | `/users/me` | Devuelve el usuario actual asignado por el middleware. |
-| `GET` | `/users/:id` | Busca un usuario por ID. |
-| `POST` | `/users` | Crea un usuario con `name`, `about` y `avatar`. |
-| `POST` | `/users/new` | Crea un usuario con datos de plantilla. |
-| `PATCH` | `/users/me` | Actualiza `name` y `about` del usuario actual. |
-| `PATCH` | `/users/me/avatar` | Actualiza el avatar del usuario actual. |
-| `PATCH` | `/users/:id` | Actualiza `name` y `about` por ID. |
-| `PATCH` | `/users/:id/avatar` | Actualiza el avatar por ID. |
-
-### Tarjetas
-
-| Método | Ruta | Descripción |
-|:--|:--|:--|
-| `GET` | `/cards` | Lista las tarjetas. |
-| `POST` | `/cards` | Crea una tarjeta con `name` y `link`. |
-| `DELETE` | `/cards/:id` | Elimina una tarjeta por ID. |
-| `PUT` | `/cards/:id/likes` | Añade el like del usuario actual. |
-| `DELETE` | `/cards/:id/likes` | Quita el like del usuario actual. |
-
-Las solicitudes de actualización reciben JSON. Ejemplo de perfil:
-
-```json
-{
-  "name": "Ada Lovelace",
-  "about": "Mathematician and writer"
-}
-```
-
-Ejemplo para actualizar el avatar:
-
-```json
-{
-  "avatar": "https://example.com/avatar.jpg"
-}
-```
+Node.js, Express 5, TypeScript, MongoDB, Mongoose, `jsonwebtoken`, bcrypt, dotenv, CORS y `express-rate-limit`.
 
 ## Estructura
 
 ```text
-src/
-├── controllers/  # Lógica de usuarios y tarjetas
-├── middleware/   # Tipos de request y manejo de errores
-├── models/       # Esquemas de Mongoose
-├── routes/       # Rutas HTTP
-├── types/        # Extensiones de tipos de Express
-└── app.ts        # Configuración del servidor y conexión MongoDB
+src/controllers/  # Controladores de usuarios y tarjetas
+src/middleware/   # Autenticación, rate limiting y errores
+src/models/       # Esquemas Mongoose
+src/routes/       # Rutas HTTP
+src/app.ts        # Configuración y conexión a MongoDB
 ```

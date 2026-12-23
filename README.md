@@ -1,86 +1,77 @@
 # Around the U.S. — aplicación full stack
 
-Aplicación web para descubrir lugares de Estados Unidos a través de fotografías. El proyecto reúne una interfaz React, una API REST con Express y una base de datos MongoDB.
+Aplicación web para descubrir lugares de Estados Unidos mediante fotografías. Incluye un cliente React, una API REST con Express y persistencia en MongoDB.
 
-## Funcionalidad
+## Despliegues
 
-- Registro e inicio de sesión mediante la API de autenticación de TripleTen.
-- Rutas públicas y protegidas con React Router.
-- Visualización de perfil y galería de lugares.
-- Edición del nombre, la descripción y el avatar del perfil.
-- Creación de tarjetas con título e imagen; validación de URL y carga de la imagen antes de enviar.
-- Likes, eliminación con confirmación y vista ampliada de fotografías.
-- Diseño adaptable para escritorio y móvil, incluido el menú móvil de cuenta.
-- Formularios con validación y mensajes de error.
+- **Cliente:** [webprojectaroundfull-client-dcm.vercel.app](https://webprojectaroundfull-client-dcm.vercel.app/)
+- **API:** [webprojectaroundfull-server-dcm.vercel.app](https://webprojectaroundfull-server-dcm.vercel.app/)
+- **Video de demostración:** [Ver en Loom](https://www.loom.com/share/312a1f1739b14a3492b17ec9e94ef4c7)
 
-El cliente obtiene y modifica los perfiles y las tarjetas a través de la API local. En el servidor actual, `req.user` se asigna a un ID fijo de desarrollo para representar al usuario actual.
-
-## Capturas
-
-| Escritorio | Móvil |
-|:--:|:--:|
-| ![Galería en escritorio](./docs/images/Screenshot_screen_1024_logged.png) | ![Galería en móvil](./docs/images/Screenshot_screen_320_logged_close.png) |
-
-Vista del menú de cuenta móvil:
-
-![Menú de cuenta móvil abierto](./docs/images/Screenshot_screen_320_logged_open.png)
-
-También hay capturas de registro, inicio de sesión y del resultado de registro en [`docs/images`](./docs/images/).
-
-## Tecnologías y técnicas
+## Funcionalidades
 
 ### Cliente
 
-- React 19, TypeScript, Vite y React Router.
-- Context API para autenticación, perfil y tarjetas.
-- Hooks para estado, efectos, validación y callbacks.
-- Fetch y `async`/`await` para las solicitudes HTTP.
-- CSS modular con metodología BEM, Flexbox, Grid y media queries.
-- Validación nativa de formularios y verificación asíncrona de imágenes.
+- Registro e inicio de sesión; las rutas de la aplicación requieren autenticación.
+- `/` muestra todas las tarjetas. `/me` muestra el perfil y las tarjetas del usuario autenticado.
+- `/:id` carga el perfil y las tarjetas del usuario con ese ID. Es una ruta de consulta: la interfaz no muestra controles para editar el perfil, cambiar avatar, agregar tarjetas ni eliminarlas.
+- Dar y quitar likes, abrir imágenes en vista ampliada y formularios con validación.
+- En `/me`, el usuario puede editar nombre, descripción y avatar, crear tarjetas y eliminar las propias.
+- Diseño adaptable para escritorio y móvil.
 
-### Servidor
+### API
 
-- Node.js, Express 5 y TypeScript.
-- MongoDB con Mongoose.
-- API REST separada en rutas, controladores, modelos y middleware de errores.
-- CORS para permitir el acceso desde el cliente local.
+- Registro (`POST /signup`) e inicio de sesión (`POST /signin`) con JWT.
+- Consultar usuarios (`GET /users`, `/users/me`, `/users/:id`) y tarjetas (`GET /cards`, `/cards/me`, `/cards/user/:id`).
+- Actualizar el perfil y avatar propios (`PATCH /users/me`, `/users/me/avatar`).
+- Crear tarjetas (`POST /cards`), eliminarlas por ID (`DELETE /cards/:id`) y agregar/quitar likes (`PUT`/`DELETE /cards/:id/likes`).
+- Validación de datos, validación de URLs de imagen para tarjetas y avatar, control de errores, limitación de intentos de login/registro y CORS configurable.
+- Las rutas de usuarios y tarjetas requieren un token `Bearer` válido.
 
-## Requisitos
+## Capturas
 
-- Node.js y npm.
-- MongoDB disponible en `mongodb://127.0.0.1:27017/aroundb`.
+| Galería de escritorio | Galería móvil |
+|:--:|:--:|
+| ![Galería en escritorio](./docs/images/Screenshot_screen_1024_logged.png) | ![Galería en móvil](./docs/images/Screenshot_screen_320_logged_close.png) |
 
-## Instalación y ejecución
+![Menú de cuenta móvil abierto](./docs/images/Screenshot_screen_320_logged_open.png)
 
-Desde la raíz del repositorio, instala las dependencias de ambos paquetes:
+Hay más capturas de registro, inicio de sesión y errores en [`docs/images`](./docs/images/).
+
+## Tecnologías y técnicas
+
+- **Cliente:** React 19, TypeScript, Vite, React Router, Context API, Fetch y CSS con BEM, Flexbox, Grid y media queries.
+- **Servidor:** Node.js, Express 5, TypeScript, MongoDB y Mongoose. `jsonwebtoken` firma/verifica JWT; `bcrypt` cifra contraseñas; `dotenv` carga la configuración del entorno.
+- **Middlewares de Express:** `cors` controla los orígenes permitidos; `express.json()` y `express.urlencoded()` procesan solicitudes; middleware propio verifica el JWT; `express-rate-limit` limita intentos de registro e inicio de sesión; los handlers centralizan errores y rutas inexistentes.
+- **Cliente:** React Router protege rutas y resuelve perfiles por URL; Context API comparte autenticación, perfil y tarjetas; Fetch gestiona solicitudes HTTP; CSS usa BEM, Flexbox, Grid y media queries.
+- Configuración de `base` de Vite compatible con GitHub Pages y Vercel.
+
+## Ejecución local
+
+Requisitos: Node.js, npm y una instancia MongoDB. Instala los paquetes desde la raíz:
 
 ```bash
 npm run install:all
 ```
 
-Inicia el servidor y el cliente en terminales separadas:
+Configura las variables del servidor (`MONGO_URI`, `JWT_SECRET`, `PORT` y `CLIENT_ORIGIN`; consulta `server/.env.example`) y ejecuta en terminales separadas:
 
 ```bash
 npm run dev:server
-```
-
-```bash
 npm run dev:client
 ```
 
-El servidor Express escucha en `http://localhost:3001`. Vite sirve el cliente en el puerto `3000`; usa la URL que muestra la terminal al arrancar.
-
-Para ver los comandos y detalles de cada paquete, consulta [`client/README.md`](./client/README.md) y [`server/README.md`](./server/README.md).
+En local, el cliente usa `http://localhost:3000` y el servidor `http://localhost:3001`.
 
 ## Estructura
 
 ```text
-.
-├── client/       # Interfaz React y cliente HTTP
-├── server/       # API Express y modelos MongoDB
-├── docs/images/  # Capturas de la aplicación
-└── package.json  # Comandos para instalar y arrancar ambos paquetes
+client/       # Cliente React y estilos
+server/       # API Express y modelos MongoDB
+docs/images/  # Capturas de la aplicación
 ```
+
+Consulta [`client/README.md`](./client/README.md) y [`server/README.md`](./server/README.md) para más detalles.
 
 ## Autor
 
