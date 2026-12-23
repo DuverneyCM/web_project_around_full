@@ -12,6 +12,7 @@ type CardProps = {
 
 function Card(props: CardProps):React.JSX.Element {
   const { name, link } = props.card;
+  const onDeleteButtonClick = props.onDeleteButtonClick;
 
   const imageComponent:PopupConfig = {
     id: 'preview-image', 
@@ -28,11 +29,11 @@ function Card(props: CardProps):React.JSX.Element {
       <img className="card__image" src={link} alt={name} 
         onClick={() => props.onImageClick(imageComponent)} />
         
-      {props.onDeleteButtonClick && <button
+      {onDeleteButtonClick && <button
         aria-label="Eliminar tarjeta"
         className="card__delete-button"
         type="button"
-        onClick={() => props.onDeleteButtonClick(props.card)}
+        onClick={() => onDeleteButtonClick(props.card)}
       ></button>}
       <div className="card__description">
         <h2 className="card__title">{name}</h2>
