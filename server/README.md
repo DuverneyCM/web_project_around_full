@@ -32,35 +32,35 @@ Las rutas de usuarios y tarjetas requieren `Authorization: Bearer <token>`. Las 
 
 ### Autenticación
 
-| Método | Ruta | Descripción |
-|:--|:--|:--|
+| Método | Ruta      | Descripción                                 |
+| :----- | :-------- | :------------------------------------------ |
 | `POST` | `/signup` | Registra una cuenta con email y contraseña. |
-| `POST` | `/signin` | Inicia sesión y devuelve usuario y JWT. |
-| `GET` | `/health` | Comprueba que la API está disponible. |
+| `POST` | `/signin` | Inicia sesión y devuelve usuario y JWT.     |
+| `GET`  | `/health` | Comprueba que la API está disponible.       |
 
 ### Usuarios (requieren JWT)
 
-| Método | Ruta | Descripción |
-|:--|:--|:--|
-| `GET` | `/users` | Lista usuarios. |
-| `GET` | `/users/me` | Devuelve el usuario autenticado. |
-| `GET` | `/users/:id` | Busca un usuario por ID. |
-| `PATCH` | `/users/me` | Actualiza nombre y descripción propios. |
-| `PATCH` | `/users/me/avatar` | Actualiza el avatar propio. |
-| `PATCH` | `/users/:id` | Actualiza nombre y descripción por ID; el controller restringe la operación al usuario autenticado. |
-| `PATCH` | `/users/:id/avatar` | Actualiza avatar por ID; restringido al usuario autenticado. |
+| Método  | Ruta                | Descripción                                                                                         |
+| :------ | :------------------ | :-------------------------------------------------------------------------------------------------- |
+| `GET`   | `/users`            | Lista usuarios.                                                                                     |
+| `GET`   | `/users/me`         | Devuelve el usuario autenticado.                                                                    |
+| `GET`   | `/users/:id`        | Busca un usuario por ID.                                                                            |
+| `PATCH` | `/users/me`         | Actualiza nombre y descripción propios.                                                             |
+| `PATCH` | `/users/me/avatar`  | Actualiza el avatar propio.                                                                         |
+| `PATCH` | `/users/:id`        | Actualiza nombre y descripción por ID; el controller restringe la operación al usuario autenticado. |
+| `PATCH` | `/users/:id/avatar` | Actualiza avatar por ID; restringido al usuario autenticado.                                        |
 
 ### Tarjetas (requieren JWT)
 
-| Método | Ruta | Descripción |
-|:--|:--|:--|
-| `GET` | `/cards` | Lista todas las tarjetas e indica si el usuario autenticado dio like. |
-| `GET` | `/cards/me` | Lista las tarjetas del usuario autenticado. |
-| `GET` | `/cards/user/:id` | Lista las tarjetas de un usuario. |
-| `POST` | `/cards` | Crea una tarjeta con `name` y `link`. |
-| `DELETE` | `/cards/:id` | Elimina una tarjeta propia. |
-| `PUT` | `/cards/:id/likes` | Da like a una tarjeta. |
-| `DELETE` | `/cards/:id/likes` | Quita el like. |
+| Método   | Ruta               | Descripción                                                           |
+| :------- | :----------------- | :-------------------------------------------------------------------- |
+| `GET`    | `/cards`           | Lista las tarjetas del usuario autenticado.                           |
+| `GET`    | `/cards/all`       | Lista todas las tarjetas e indica si el usuario autenticado dio like. |
+| `GET`    | `/cards/user/:id`  | Lista las tarjetas de un usuario.                                     |
+| `POST`   | `/cards`           | Crea una tarjeta con `name` y `link`.                                 |
+| `DELETE` | `/cards/:id`       | Elimina una tarjeta propia.                                           |
+| `PUT`    | `/cards/:id/likes` | Da like a una tarjeta.                                                |
+| `DELETE` | `/cards/:id/likes` | Quita el like.                                                        |
 
 ## Configuración local
 

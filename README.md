@@ -22,16 +22,18 @@ Aplicación web para descubrir lugares de Estados Unidos mediante fotografías. 
 ### API
 
 - Registro (`POST /signup`) e inicio de sesión (`POST /signin`) con JWT.
-- Consultar usuarios (`GET /users`, `/users/me`, `/users/:id`) y tarjetas (`GET /cards`, `/cards/me`, `/cards/user/:id`).
+- Consultar usuarios (`GET /users`, `/users/me`, `/users/:id`) y tarjetas (`GET /cards`, `/cards/all`, `/cards/user/:id`).
 - Actualizar el perfil y avatar propios (`PATCH /users/me`, `/users/me/avatar`).
 - Crear tarjetas (`POST /cards`), eliminarlas por ID (`DELETE /cards/:id`) y agregar/quitar likes (`PUT`/`DELETE /cards/:id/likes`).
 - Validación de datos, validación de URLs de imagen para tarjetas y avatar, control de errores, limitación de intentos de login/registro y CORS configurable.
 - Las rutas de usuarios y tarjetas requieren un token `Bearer` válido.
 
+En la API, `GET /cards` devuelve las tarjetas propias; `GET /cards/all` devuelve todas las tarjetas y `GET /cards/user/:id` consulta las de un usuario por ID. Todas requieren autenticación.
+
 ## Capturas
 
-| Galería de escritorio | Galería móvil |
-|:--:|:--:|
+|                           Galería de escritorio                           |                               Galería móvil                               |
+| :-----------------------------------------------------------------------: | :-----------------------------------------------------------------------: |
 | ![Galería en escritorio](./docs/images/Screenshot_screen_1024_logged.png) | ![Galería en móvil](./docs/images/Screenshot_screen_320_logged_close.png) |
 
 ![Menú de cuenta móvil abierto](./docs/images/Screenshot_screen_320_logged_open.png)
