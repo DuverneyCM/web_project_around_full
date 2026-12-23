@@ -94,7 +94,7 @@ export const login: RequestHandler = async (req: Request, res: Response) => {
     return;
   }
 
-  const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET!, {expiresIn: '7d'});
+  const token = jwt.sign({ _id: user._id.toString() }, process.env.JWT_SECRET!, {expiresIn: '7d'});
   res.status(201).json( validateUserLogged(user, token) );
 }
 

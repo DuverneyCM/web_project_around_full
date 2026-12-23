@@ -10,8 +10,8 @@ export const auth = (req: Request, res: Response, next: NextFunction) => {
 
   try {
     const token = authHeader.split(' ')[1] as string;
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
-    req.user = { _id: decoded.userId };
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { _id: string };
+    req.user = { _id: decoded._id };
     next();
   } catch {
     throw Object.assign(new Error(`Token inválido o expirado`), { statusCode: 401 });
