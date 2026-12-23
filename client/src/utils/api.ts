@@ -141,8 +141,9 @@ export class Api {
 }
 
 
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 const api = new Api({
-  baseUrl: "http://localhost:3001",
+  baseUrl: API_URL,
   headers: {
     "Content-Type": "application/json"
   }
