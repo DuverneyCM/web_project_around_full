@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/web_project_around_react/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/web_project_around_full/' : '/',
   plugins: [react()],
   server: {
     port: 3000,
